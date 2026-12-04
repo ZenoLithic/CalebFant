@@ -1,0 +1,292 @@
+﻿
+/* =========================================
+   PROJECT CASE STUDY PAGES
+========================================= */
+
+.case-hero {
+    padding: 75px 0 45px;
+}
+
+.back-link {
+    display: inline-block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 55px;
+    transition: color 0.2s;
+}
+
+    .back-link:hover {
+        color: var(--accent);
+    }
+
+.case-hero h1 {
+    font-size: clamp(42px, 6vw, 66px);
+    line-height: 1.15;
+    margin-bottom: 20px;
+}
+
+.case-intro {
+    color: var(--muted);
+    max-width: 720px;
+    font-size: 17px;
+    line-height: 1.9;
+}
+
+.case-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 25px;
+}
+
+    .case-tags span,
+    .technical-tags span {
+        display: inline-block;
+        padding: 7px 12px;
+        color: #bdbdc5;
+        background: #24262d;
+        border: 1px solid #34363f;
+        border-radius: 4px;
+        font-size: 11px;
+    }
+
+.case-cover-section {
+    padding: 20px 0 70px;
+}
+
+.case-cover {
+    min-height: 440px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+
+/* =========================================
+   CASE STUDY CONTENT
+========================================= */
+
+.case-content-section {
+    padding: 40px 0 110px;
+}
+
+.case-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: 60px;
+}
+
+.case-block {
+    margin-bottom: 75px;
+}
+
+    .case-block h2 {
+        font-size: 29px;
+        margin-bottom: 20px;
+    }
+
+    .case-block > p:not(.eyebrow) {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 2;
+        white-space: normal;
+        max-width: 750px;
+    }
+
+
+/* =========================================
+   CONTRIBUTION CARDS
+========================================= */
+
+.contribution-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.contribution-card {
+    padding: 23px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+}
+
+    .contribution-card > span {
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .contribution-card h3 {
+        font-size: 15px;
+        margin: 12px 0 8px;
+    }
+
+    .contribution-card p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+
+/* =========================================
+   TECHNICAL NOTES
+========================================= */
+
+.technical-note {
+    background: #15161a;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 23px;
+    margin-top: 30px;
+}
+
+    .technical-note h3 {
+        font-size: 15px;
+        margin-bottom: 15px;
+    }
+
+.technical-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+
+/* =========================================
+   PROJECT GALLERY
+========================================= */
+
+.case-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.gallery-placeholder {
+    min-height: 190px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient( 135deg, #292b35, #15171e );
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: #a4a4ab;
+    font-size: 12px;
+}
+
+    .gallery-placeholder:last-child {
+        grid-column: span 2;
+        min-height: 230px;
+    }
+
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.case-sidebar {
+    position: sticky;
+    top: 110px;
+}
+
+.sidebar-card {
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+    .sidebar-card .eyebrow {
+        margin-bottom: 20px;
+    }
+
+.sidebar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+    .sidebar-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .sidebar-item span {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .sidebar-item strong {
+        color: var(--text);
+        font-size: 13px;
+    }
+
+.back-projects-button {
+    display: block;
+    padding: 13px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    font-size: 12px;
+    transition: 0.25s;
+}
+
+    .back-projects-button:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 850px) {
+
+    .case-layout {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .case-sidebar {
+        position: static;
+    }
+
+    .case-cover {
+        min-height: 320px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .case-hero {
+        padding-top: 50px;
+    }
+
+    .case-block h2 {
+        font-size: 24px;
+    }
+
+    .contribution-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .case-gallery {
+        grid-template-columns: 1fr;
+    }
+
+    .gallery-placeholder:last-child {
+        grid-column: auto;
+    }
+
+    .case-cover {
+        min-height: 230px;
+    }
+}

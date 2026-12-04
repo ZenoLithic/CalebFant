@@ -1,0 +1,841 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Caleb Fant | Game Developer</title>
+
+    <meta name="description"
+          content="Caleb Fant - Unity Gameplay Programmer, C++ Developer and Technical Artist.">
+
+    <meta name="theme-color" content="#101114">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- =====================================
+         NAVIGATION
+    ====================================== -->
+
+    <header class="site-header">
+
+        <div class="container nav-container">
+
+            <a href="#" class="logo">
+                <span class="logo-mark">CF</span>
+                <span class="logo-name">CALEB FANT<span class="accent">.</span></span>
+            </a>
+
+            <nav class="navigation">
+                <a href="#work">Projects</a>
+                <a href="#skills">Skills</a>
+                <a href="#about">About</a>
+                <a href="#contact" class="nav-contact">Let's Talk</a>
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+        <!-- =====================================
+             HERO SECTION
+        ====================================== -->
+
+        <section class="hero">
+
+            <div class="container hero-grid">
+
+                <div class="hero-copy reveal">
+
+                    <p class="eyebrow">
+                        GAME DEVELOPER
+                        <span>•</span>
+                        PROGRAMMER
+                        <span>•</span>
+                        3D ARTIST
+                    </p>
+
+                    <h1>
+                        Building Games.<br>
+                        Engineering Systems.<br>
+                        <span>Creating Experiences.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        I'm Caleb Fant, a game developer specializing
+                        in Unity, C#, multiplayer systems, custom
+                        engine development, technical art, and 3D content.
+                    </p>
+
+                    <div class="hero-buttons">
+
+                        <a href="#work" class="button primary">
+                            Explore My Work
+                            <span>↗</span>
+                        </a>
+
+                        <a href="assets/Caleb-Fant-CV.pdf"
+                           class="button secondary"
+                           target="_blank">
+                            View My CV
+                        </a>
+
+                    </div>
+
+                    <div class="hero-location">
+
+                        <span class="availability-dot"></span>
+
+                        Based in Poland · Open to remote opportunities
+
+                    </div>
+
+                </div>
+
+
+                <!-- YOUR PORTRAIT -->
+
+                <div class="hero-visual reveal">
+
+                    <div class="portrait-frame">
+
+                        <img src="assets/images/caleb-profile.jpg"
+                             alt="Portrait of Caleb Fant"
+                             class="portrait-image">
+
+                        <div class="portrait-overlay">
+
+                            <p>HELLO, I'M</p>
+
+                            <h2>Caleb Fant</h2>
+
+                            <span>Game Developer & Technical Artist</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="floating-label label-top">
+                        <span class="label-dot"></span>
+                        Unity & C#
+                    </div>
+
+                    <div class="floating-label label-bottom">
+                        C++ / OpenGL
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             HIGHLIGHTS
+        ====================================== -->
+
+        <section class="highlights">
+
+            <div class="container highlights-grid">
+
+                <div class="highlight-item reveal">
+                    <span class="highlight-number">9+</span>
+                    <span class="highlight-title">Years with Unity</span>
+                    <span class="highlight-description">
+                        Game development experience
+                    </span>
+                </div>
+
+                <div class="highlight-item reveal">
+                    <span class="highlight-number">C++</span>
+                    <span class="highlight-title">Engine Development</span>
+                    <span class="highlight-description">
+                        Custom engines and OpenGL
+                    </span>
+                </div>
+
+                <div class="highlight-item reveal">
+                    <span class="highlight-number">HLSL</span>
+                    <span class="highlight-title">Graphics Programming</span>
+                    <span class="highlight-description">
+                        Custom shaders and rendering
+                    </span>
+                </div>
+
+                <div class="highlight-item reveal">
+                    <span class="highlight-number">3D</span>
+                    <span class="highlight-title">Art & Asset Creation</span>
+                    <span class="highlight-description">
+                        Blender and game assets
+                    </span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             FEATURED PROJECTS
+             INTERACTIVE CATEGORY TABS
+        ====================================== -->
+
+        <section id="work" class="section">
+
+            <div class="container">
+
+                <div class="section-heading reveal">
+
+                    <div>
+                        <p class="eyebrow">SELECTED WORK</p>
+                        <h2>Featured Projects<span class="accent">.</span></h2>
+                    </div>
+
+                    <p>
+                        Explore my work across game development,
+                        graphics programming, and engine design.
+                    </p>
+
+                </div>
+
+
+                <!-- CATEGORY TABS -->
+
+                <div class="project-tabs"
+                     role="tablist"
+                     aria-label="Project categories">
+
+                    <button type="button"
+                            class="project-tab"
+                            id="tab-games"
+                            role="tab"
+                            aria-selected="true"
+                            aria-controls="project-grid"
+                            tabindex="0"
+                            data-filter="games">
+
+                        Games
+                        <span>02</span>
+
+                    </button>
+
+
+                    <button type="button"
+                            class="project-tab"
+                            id="tab-graphics"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="project-grid"
+                            tabindex="-1"
+                            data-filter="graphics">
+
+                        Graphics
+                        <span>02</span>
+
+                    </button>
+
+
+                    <button type="button"
+                            class="project-tab"
+                            id="tab-engine"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="project-grid"
+                            tabindex="-1"
+                            data-filter="engine">
+
+                        Engine Design
+                        <span>03</span>
+
+                    </button>
+
+                </div>
+
+
+                <!-- PROJECT GRID -->
+
+                <div class="project-grid"
+                     id="project-grid"
+                     role="tabpanel"
+                     aria-labelledby="tab-games">
+
+
+                    <!-- =========================
+                         GAMES
+                    ========================== -->
+                    <!-- PRESSURE PROTOCOL -->
+
+                    <a href="projects/pressure-protocol.html"
+                       class="project-card reveal"
+                       data-category="games"
+                       aria-label="View Pressure Protocol case study">
+
+                        <div class="project-visual pressure-visual">
+
+                            <span class="visual-label">
+                                PRESSURE PROTOCOL
+                            </span>
+
+                            <span class="project-status">
+                                Multiplayer Demo
+                            </span>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <p class="project-type">
+                                MULTIPLAYER DEVELOPMENT
+                            </p>
+
+                            <h3>Pressure Protocol</h3>
+
+                            <p>
+                                Multiplayer game development using
+                                Unity, C#, and Mirror networking.
+                                Independent development of gameplay
+                                and multiplayer systems.
+                            </p>
+
+                            <div class="tags">
+                                <span>Unity</span>
+                                <span>C#</span>
+                                <span>Mirror</span>
+                                <span>Networking</span>
+                            </div>
+
+                        </div>
+
+                    </a>
+
+
+                    <!-- MY FANTASY PET SHOP -->
+
+                    <a href="projects/my-fantasy-pet-shop.html"
+                       class="project-card reveal"
+                       data-category="games"
+                       aria-label="View My Fantasy Pet Shop case study">
+
+                        <div class="project-visual fantasy-visual">
+
+                            <span class="visual-label">
+                                MY FANTASY PET SHOP
+                            </span>
+
+                            <span class="project-status">
+                                In Development
+                            </span>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <p class="project-type">
+                                GAMEPLAY PROGRAMMING
+                            </p>
+
+                            <h3>My Fantasy Pet Shop</h3>
+
+                            <p>
+                                A fantasy simulation game featuring
+                                modular gameplay systems, quest
+                                management, simulation mechanics,
+                                and interactive environments.
+                            </p>
+
+                            <div class="tags">
+                                <span>Unity</span>
+                                <span>C#</span>
+                                <span>Architecture</span>
+                                <span>Simulation</span>
+                            </div>
+
+                        </div>
+
+                    </a>
+
+
+                    <!-- =========================
+                         GRAPHICS
+                    ========================== -->
+                    <!-- SHADER WORK -->
+
+                    <article class="project-card reveal"
+                             data-category="graphics">
+
+                        <div class="project-visual shader-visual">
+
+                            <span class="visual-label">
+                                SHADER WORK
+                            </span>
+
+                            <span class="project-status">
+                                Graphics Programming
+                            </span>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <p class="project-type">
+                                GRAPHICS PROGRAMMING
+                            </p>
+
+                            <h3>Shader Work</h3>
+
+                            <p>
+                                Custom shader development, rendering
+                                techniques, stylized lighting,
+                                material systems, and real-time graphics.
+                            </p>
+
+                            <div class="tags">
+                                <span>HLSL</span>
+                                <span>Unity URP</span>
+                                <span>Shaders</span>
+                                <span>Rendering</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- 3D ART -->
+
+                    <article class="project-card reveal"
+                             data-category="graphics">
+
+                        <div class="project-visual art-visual">
+
+                            <span class="visual-label">
+                                3D ART & DESIGN
+                            </span>
+
+                            <span class="project-status">
+                                Art & Asset Creation
+                            </span>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <p class="project-type">
+                                3D ART & ASSET CREATION
+                            </p>
+
+                            <h3>3D Art</h3>
+
+                            <p>
+                                3D modeling, asset creation, materials,
+                                texturing, and visual development
+                                for games and interactive environments.
+                            </p>
+
+                            <div class="tags">
+                                <span>Blender</span>
+                                <span>3D Modeling</span>
+                                <span>Texturing</span>
+                                <span>Game Assets</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- =========================
+                         ENGINE DESIGN
+                    ========================== -->
+                    <!-- UNITY EDITOR TOOLS -->
+
+                    <article class="project-card reveal"
+                             data-category="engine">
+
+                        <div class="project-visual tools-visual">
+
+                            <span class="visual-label">
+                                UNITY EDITOR TOOLS
+                            </span>
+
+                            <span class="project-status">
+                                Tooling
+                            </span>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <p class="project-type">
+                                TOOLS DEVELOPMENT
+                            </p>
+
+                            <h3>Unity Editor Tools</h3>
+
+                            <p>
+                                Custom Unity editor extensions featuring
+                                scene painting, object placement,
+                                transformation, and development workflows.
+                            </p>
+
+                            <div class="tags">
+                                <span>Unity Editor</span>
+                                <span>C#</span>
+                                <span>Editor API</span>
+                                <span>Tooling</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- CUSTOM C++ ENGINE -->
+
+                    <article class="project-card reveal"
+                             data-category="engine">
+
+                        <div class="project-visual engine-visual">
+
+                            <span class="visual-label">
+                                CUSTOM C++ ENGINE
+                            </span>
+
+                            <span class="project-status">
+                                In Development
+                            </span>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <p class="project-type">
+                                ENGINE PROGRAMMING
+                            </p>
+
+                            <h3>Custom C++ Game Engine</h3>
+
+                            <p>
+                                Development of a custom C++ game engine
+                                using OpenGL, GLFW, GLAD, and a modular
+                                engine architecture.
+                            </p>
+
+                            <div class="tags">
+                                <span>C++</span>
+                                <span>OpenGL</span>
+                                <span>GLFW</span>
+                                <span>GLAD</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- STANDALONE LEVEL EDITOR -->
+
+                    <article class="project-card reveal"
+                             data-category="engine">
+
+                        <div class="project-visual level-visual">
+
+                            <span class="visual-label">
+                                STANDALONE LEVEL EDITOR
+                            </span>
+
+                            <span class="project-status">
+                                In Development
+                            </span>
+
+                        </div>
+
+                        <div class="project-info">
+
+                            <p class="project-type">
+                                DEVELOPMENT TOOLS
+                            </p>
+
+                            <h3>Standalone Level Editor</h3>
+
+                            <p>
+                                A standalone level editing environment
+                                featuring room generation, editing tools,
+                                object placement, and runtime integration.
+                            </p>
+
+                            <div class="tags">
+                                <span>C++</span>
+                                <span>Dear ImGui</span>
+                                <span>OpenGL</span>
+                                <span>Level Design</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             TECHNICAL SKILLS
+        ====================================== -->
+
+        <section id="skills" class="section skills-section">
+
+            <div class="container">
+
+                <div class="section-heading reveal">
+
+                    <div>
+                        <p class="eyebrow">MY TOOLKIT</p>
+                        <h2>Technical Skills<span class="accent">.</span></h2>
+                    </div>
+
+                    <p>
+                        Technologies, tools, and workflows
+                        I use throughout development.
+                    </p>
+
+                </div>
+
+
+                <div class="skill-grid">
+
+
+                    <div class="skill-card reveal">
+
+                        <div class="skill-icon">01</div>
+
+                        <h3>Programming & Engineering</h3>
+
+                        <p>
+                            Gameplay development, system architecture,
+                            engine programming, and networking.
+                        </p>
+
+                        <div class="skill-list">
+                            <span>Unity</span>
+                            <span>C#</span>
+                            <span>C++</span>
+                            <span>OpenGL</span>
+                            <span>Mirror Networking</span>
+                            <span>Steamworks</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="skill-card reveal">
+
+                        <div class="skill-icon">02</div>
+
+                        <h3>Graphics & Technical Art</h3>
+
+                        <p>
+                            Real-time rendering, custom shaders,
+                            materials, and 3D asset production.
+                        </p>
+
+                        <div class="skill-list">
+                            <span>HLSL</span>
+                            <span>Unity URP</span>
+                            <span>Blender</span>
+                            <span>3D Modeling</span>
+                            <span>Texturing</span>
+                            <span>Shader Programming</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="skill-card reveal">
+
+                        <div class="skill-icon">03</div>
+
+                        <h3>Tools & Development</h3>
+
+                        <p>
+                            Custom editor extensions, development
+                            utilities, workflows, and version control.
+                        </p>
+
+                        <div class="skill-list">
+                            <span>Unity Editor API</span>
+                            <span>Dear ImGui</span>
+                            <span>GLFW</span>
+                            <span>GLAD</span>
+                            <span>Git</span>
+                            <span>Editor Tooling</span>
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             ABOUT ME
+        ====================================== -->
+
+        <section id="about" class="section about-section">
+
+            <div class="container about-grid">
+
+                <div class="about-copy reveal">
+
+                    <p class="eyebrow">A LITTLE ABOUT ME</p>
+
+                    <h2>
+                        Developer by passion.<br>
+                        <span>Problem solver by nature.</span>
+                    </h2>
+
+                    <p>
+                        I've spent approximately nine years working
+                        with Unity and C#, alongside experience
+                        in Blender, C++, and graphics programming.
+
+                        My development experience spans independent
+                        game production, multiplayer systems,
+                        gameplay programming, custom rendering
+                        solutions, editor extensions, 3D asset
+                        creation, and engine development.
+                    </p>
+
+                    <p>
+                        I particularly enjoy building modular systems,
+                        developing tools, solving technical challenges,
+                        and understanding how the different components
+                        of a game engine work together.
+                    </p>
+
+                </div>
+
+
+                <div class="about-card reveal">
+
+                    <p class="eyebrow">DEVELOPMENT APPROACH</p>
+
+                    <div class="approach-item">
+                        <span>01</span>
+                        <div>
+                            <h3>Modular Architecture</h3>
+                            <p>
+                                Building maintainable systems
+                                with clear responsibilities.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="approach-item">
+                        <span>02</span>
+                        <div>
+                            <h3>Technical Problem Solving</h3>
+                            <p>
+                                Understanding underlying systems
+                                instead of relying on black boxes.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="approach-item">
+                        <span>03</span>
+                        <div>
+                            <h3>Creative Engineering</h3>
+                            <p>
+                                Combining technical development
+                                with creative visual workflows.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             CONTACT
+        ====================================== -->
+
+        <section id="contact" class="contact-section">
+
+            <div class="container contact-content reveal">
+
+                <p class="eyebrow">HAVE A PROJECT IN MIND?</p>
+
+                <h2>
+                    Let's build something<br>
+                    <span>great together.</span>
+                </h2>
+
+                <p>
+                    Interested in working together?
+                    I'd love to hear from you.
+                </p>
+
+                <a href="mailto:caleb.e.fant@gmail.com"
+                   class="button primary contact-button">
+                    Get In Touch
+                    <span>↗</span>
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer class="footer">
+
+        <div class="container footer-content">
+
+            <a href="#" class="logo">
+                <span class="logo-mark">CF</span>
+                <span class="logo-name">CALEB FANT<span class="accent">.</span></span>
+            </a>
+
+            <p>
+                © 2026 Caleb Fant. All rights reserved.
+            </p>
+
+            <a href="#" class="back-to-top">
+                Back to top ↑
+            </a>
+
+        </div>
+
+    </footer>
+
+</body>
+
+</html>
