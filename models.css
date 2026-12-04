@@ -1545,3 +1545,141 @@ input:focus-visible {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+/* =========================================
+   STUDIO ENVIRONMENT PRESETS
+========================================= */
+
+.viewer-visual {
+    transition: background 0.45s ease;
+}
+
+    /* Softbox */
+
+    .viewer-visual[data-studio="softbox"] {
+        background: radial-gradient( ellipse at 50% 30%, #ffffff 0%, #f0f0ec 38%, #d9dad5 76%, #c5c7c3 100% );
+    }
+
+    /* White studio */
+
+    .viewer-visual[data-studio="white"] {
+        background: radial-gradient( ellipse at 50% 30%, #ffffff 0%, #ffffff 48%, #eeeeec 85%, #e1e2df 100% );
+    }
+
+    /* Dramatic studio */
+
+    .viewer-visual[data-studio="dramatic"] {
+        background: radial-gradient( ellipse at 50% 35%, #414a59 0%, #252d39 48%, #151a22 100% );
+    }
+
+    /* Warm studio */
+
+    .viewer-visual[data-studio="warm"] {
+        background: radial-gradient( ellipse at 50% 30%, #fff3df 0%, #e8d8c2 48%, #c8b49b 100% );
+    }
+
+
+/* =========================================
+   STUDIO PRESET CONTROLS
+========================================= */
+
+.viewer-studio-controls {
+    position: absolute;
+    top: 16px;
+    left: 18px;
+    right: 18px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(23, 25, 27, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+}
+
+.studio-control-label {
+    color: #aeb3b1;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.studio-preset-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.studio-preset-button {
+    min-height: 31px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #adb2b0;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+    .studio-preset-button:hover {
+        color: #ffffff;
+        border-color: #555b5d;
+    }
+
+    .studio-preset-button.is-active {
+        background: var(--model-accent);
+        border-color: var(--model-accent);
+        color: white;
+    }
+
+
+/* Make sure the canvas remains transparent so
+   the CSS studio background is visible. */
+
+#three-container {
+    background: transparent;
+}
+
+    #three-container canvas {
+        background: transparent;
+    }
+
+
+/* =========================================
+   MOBILE STUDIO CONTROLS
+========================================= */
+
+@media (max-width: 760px) {
+
+    .viewer-studio-controls {
+        top: 9px;
+        left: 9px;
+        right: 9px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+        padding: 9px;
+    }
+
+    .studio-preset-group {
+        width: 100%;
+    }
+
+    .studio-preset-button {
+        flex: 1;
+        min-width: 0;
+        padding: 0 6px;
+        font-size: 7px;
+    }
+
+    .viewer-visual {
+        background-size: cover;
+    }
+}

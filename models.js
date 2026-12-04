@@ -3,6 +3,7 @@
    3D ARTWORK PAGE
    Caleb Fant Portfolio
    Gallery + Three.js Model Inspector
+   Studio Lighting Edition
 ========================================= */
 
 "use strict";
@@ -10,7 +11,6 @@
 
 /* =========================================
    MODEL CATALOG
-   Edit these entries as you add your models.
 ========================================= */
 
 const modelCatalog = Array.from({ length: 18 }, (_, index) => {
@@ -18,26 +18,118 @@ const modelCatalog = Array.from({ length: 18 }, (_, index) => {
     const number = String(index + 1).padStart(2, "0");
 
     return {
-
         id: number,
-
         title: `Model ${number}`,
-
         category: "Uncategorized",
-
         software: "Blender",
-
         description: "Add a description of this model here.",
-
         keywords: "",
-
         thumbnail: `../assets/images/models/model-${number}.jpg`,
-
         file: `../assets/models/model-${number}.glb`
-
     };
 
 });
+
+
+/* =========================================
+   STUDIO PRESETS
+========================================= */
+
+const STUDIO_PRESETS = {
+
+    softbox: {
+        label: "Softbox",
+
+        floor: 0xd5d5d0,
+        exposure: 1.05,
+
+        sky: 0xf2f5ff,
+        ground: 0x77716b,
+        hemisphere: 1.15,
+
+        keyColor: 0xfff0dc,
+        keyIntensity: 7,
+
+        fillColor: 0xdce9ff,
+        fillIntensity: 4,
+
+        rimColor: 0xffffff,
+        rimIntensity: 5,
+
+        shadowColor: 0xfff1de,
+        shadowIntensity: 1.5
+    },
+
+    white: {
+        label: "White Studio",
+
+        floor: 0xe6e6e3,
+        exposure: 1.12,
+
+        sky: 0xffffff,
+        ground: 0x999999,
+        hemisphere: 1.45,
+
+        keyColor: 0xffffff,
+        keyIntensity: 7,
+
+        fillColor: 0xffffff,
+        fillIntensity: 5,
+
+        rimColor: 0xffffff,
+        rimIntensity: 5,
+
+        shadowColor: 0xffffff,
+        shadowIntensity: 1.2
+    },
+
+    dramatic: {
+        label: "Dramatic",
+
+        floor: 0x252b35,
+        exposure: 1.1,
+
+        sky: 0x91a9d8,
+        ground: 0x141820,
+        hemisphere: 0.7,
+
+        keyColor: 0xffd5ae,
+        keyIntensity: 8,
+
+        fillColor: 0x6589c5,
+        fillIntensity: 2.4,
+
+        rimColor: 0x8db7ff,
+        rimIntensity: 6,
+
+        shadowColor: 0xffd9ba,
+        shadowIntensity: 1.8
+    },
+
+    warm: {
+        label: "Warm Studio",
+
+        floor: 0xd6c4ac,
+        exposure: 1.05,
+
+        sky: 0xfff0dc,
+        ground: 0x79624f,
+        hemisphere: 1.05,
+
+        keyColor: 0xffd2a1,
+        keyIntensity: 7,
+
+        fillColor: 0xfff0dc,
+        fillIntensity: 3.5,
+
+        rimColor: 0xe6a16e,
+        rimIntensity: 4.5,
+
+        shadowColor: 0xffd6aa,
+        shadowIntensity: 1.5
+    }
+
+};
 
 
 /* =========================================
@@ -45,22 +137,18 @@ const modelCatalog = Array.from({ length: 18 }, (_, index) => {
 ========================================= */
 
 const modelGrid = document.getElementById("model-grid");
-
 const searchInput = document.getElementById("model-search");
-
 const modelCount = document.getElementById("model-count");
-
 const noResults = document.getElementById("no-results");
 
 
 /* VIEWER */
 
 const viewer = document.getElementById("model-viewer");
-
+const viewerVisual = document.querySelector(".viewer-visual");
 const viewerContainer = document.getElementById("three-container");
 
 const viewerLoading = document.getElementById("viewer-loading");
-
 const viewerError = document.getElementById("viewer-error");
 
 const viewerErrorMessage = document.getElementById(
@@ -68,9 +156,7 @@ const viewerErrorMessage = document.getElementById(
 );
 
 const viewerTitle = document.getElementById("viewer-title");
-
 const viewerCategory = document.getElementById("viewer-category");
-
 const viewerSoftware = document.getElementById("viewer-software");
 
 const viewerDescription = document.getElementById(
@@ -82,6 +168,9 @@ const viewerModelNumber = document.getElementById(
 );
 
 const viewerCounter = document.getElementById("viewer-counter");
+
+
+/* STATISTICS */
 
 const meshCountElement = document.getElementById(
     "viewer-mesh-count"
@@ -99,10 +188,11 @@ const materialCountElement = document.getElementById(
     "viewer-material-count"
 );
 
+
+/* BUTTONS */
+
 const previousButton = document.getElementById("viewer-previous");
-
 const nextButton = document.getElementById("viewer-next");
-
 const closeButton = document.getElementById("viewer-close");
 
 const autoRotateButton = document.getElementById(
@@ -111,6 +201,10 @@ const autoRotateButton = document.getElementById(
 
 const modeButtons = Array.from(
     document.querySelectorAll("[data-view-mode]")
+);
+
+const studioPresetButtons = Array.from(
+    document.querySelectorAll("[data-studio-preset]")
 );
 
 
@@ -131,39 +225,42 @@ let previouslyFocusedElement = null;
 
 let THREE = null;
 
-let OrbitControls = null;
-
-let GLTFLoader = null;
-
 let scene = null;
-
 let camera = null;
-
 let renderer = null;
-
 let controls = null;
-
 let gltfLoader = null;
 
 let currentModelRoot = null;
 
 let originalMaterials = new Map();
-
 let previewMaterials = [];
 
 let currentDisplayMode = "solid";
 
-let autoRotateEnabled = false;
+let activeStudioPreset = "softbox";
 
+let autoRotateEnabled = false;
 let viewerIsOpen = false;
 
 let animationFrameId = null;
-
 let currentLoadId = 0;
 
 let initializationPromise = null;
-
 let resizeObserver = null;
+
+let environmentRenderTarget = null;
+
+let hemisphereLight = null;
+
+let keyAreaLight = null;
+let fillAreaLight = null;
+let rimAreaLight = null;
+
+let shadowLight = null;
+
+let stageFloor = null;
+let stageFloorMaterial = null;
 
 
 /* =========================================
@@ -175,7 +272,6 @@ function createModelCard(model) {
     const card = document.createElement("button");
 
     card.type = "button";
-
     card.className = "model-card";
 
     card.setAttribute(
@@ -183,8 +279,6 @@ function createModelCard(model) {
         `View ${model.title} in the 3D model viewer`
     );
 
-
-    // Visual container.
 
     const visual = document.createElement("div");
 
@@ -196,9 +290,7 @@ function createModelCard(model) {
     const image = document.createElement("img");
 
     image.src = model.thumbnail;
-
     image.alt = model.title;
-
     image.loading = "lazy";
 
     image.addEventListener("error", () => {
@@ -208,7 +300,7 @@ function createModelCard(model) {
     }, { once: true });
 
 
-    // Placeholder when a thumbnail is missing.
+    // Missing image placeholder.
 
     const placeholder = document.createElement("div");
 
@@ -276,8 +368,6 @@ function createModelCard(model) {
     card.append(visual, info);
 
 
-    // Open viewer.
-
     card.addEventListener("click", () => {
 
         openModelViewer(model, card);
@@ -330,16 +420,13 @@ function filterModels() {
         const searchableText = [
 
             model.title,
-
             model.category,
-
             model.software,
-
             model.description,
-
             model.keywords
 
         ].join(" ").toLowerCase();
+
 
         return searchableText.includes(query);
 
@@ -356,7 +443,6 @@ searchInput.addEventListener("input", filterModels);
 
 /* =========================================
    THREE.JS INITIALIZATION
-   Runs only when the first model is opened.
 ========================================= */
 
 async function initializeThree() {
@@ -366,22 +452,20 @@ async function initializeThree() {
     }
 
 
-    // Prevent multiple simultaneous initializations.
-
     if (!initializationPromise) {
 
         initializationPromise = (async () => {
 
 
-            // Load Three.js and required add-ons.
+            // Load Three.js modules.
 
             const [
 
                 threeModule,
-
                 controlsModule,
-
-                loaderModule
+                loaderModule,
+                roomEnvironmentModule,
+                rectAreaModule
 
             ] = await Promise.all([
 
@@ -393,6 +477,14 @@ async function initializeThree() {
 
                 import(
                     "three/addons/loaders/GLTFLoader.js"
+                ),
+
+                import(
+                    "three/addons/environments/RoomEnvironment.js"
+                ),
+
+                import(
+                    "three/addons/lights/RectAreaLightUniformsLib.js"
                 )
 
             ]);
@@ -400,19 +492,27 @@ async function initializeThree() {
 
             THREE = threeModule;
 
-            OrbitControls = controlsModule.OrbitControls;
+            const { OrbitControls } = controlsModule;
+            const { GLTFLoader } = loaderModule;
+            const { RoomEnvironment } = roomEnvironmentModule;
+            const { RectAreaLightUniformsLib } = rectAreaModule;
 
-            GLTFLoader = loaderModule.GLTFLoader;
 
-
-            // Scene.
+            /* =============================
+               SCENE
+            ============================= */
 
             scene = new THREE.Scene();
 
-            scene.background = new THREE.Color(0xe9e9e5);
+            // Transparent scene background.
+            // CSS provides the selected studio backdrop.
+
+            scene.background = null;
 
 
-            // Camera.
+            /* =============================
+               CAMERA
+            ============================= */
 
             camera = new THREE.PerspectiveCamera(
                 38,
@@ -424,17 +524,20 @@ async function initializeThree() {
             camera.position.set(4, 3, 5);
 
 
-            // Renderer.
+            /* =============================
+               RENDERER
+            ============================= */
 
             renderer = new THREE.WebGLRenderer({
 
                 antialias: true,
 
-                alpha: false,
+                alpha: true,
 
                 powerPreference: "high-performance"
 
             });
+
 
             renderer.setPixelRatio(
                 Math.min(window.devicePixelRatio || 1, 1.75)
@@ -444,7 +547,13 @@ async function initializeThree() {
 
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
-            renderer.toneMappingExposure = 1;
+            renderer.toneMappingExposure = 1.05;
+
+            renderer.setClearColor(0x000000, 0);
+
+            renderer.shadowMap.enabled = true;
+
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 
             viewerContainer.replaceChildren(
@@ -452,7 +561,161 @@ async function initializeThree() {
             );
 
 
-            // Camera controls.
+            /* =============================
+               IMAGE-BASED ENVIRONMENT LIGHTING
+            ============================= */
+
+            const pmremGenerator = new THREE.PMREMGenerator(
+                renderer
+            );
+
+            const roomEnvironment = new RoomEnvironment();
+
+
+            environmentRenderTarget = pmremGenerator.fromScene(
+                roomEnvironment,
+                0.04
+            );
+
+
+            scene.environment = environmentRenderTarget.texture;
+
+
+            roomEnvironment.dispose();
+
+            pmremGenerator.dispose();
+
+
+            /* =============================
+               RECTANGULAR AREA LIGHT LIBRARY
+            ============================= */
+
+            RectAreaLightUniformsLib.init();
+
+
+            /* =============================
+               HEMISPHERE FILL
+            ============================= */
+
+            hemisphereLight = new THREE.HemisphereLight(
+                0xf2f5ff,
+                0x77716b,
+                1.15
+            );
+
+            scene.add(hemisphereLight);
+
+
+            /* =============================
+               MAIN SOFTBOX
+            ============================= */
+
+            keyAreaLight = new THREE.RectAreaLight(
+                0xfff0dc,
+                7,
+                4,
+                5
+            );
+
+            scene.add(keyAreaLight);
+
+
+            /* =============================
+               FILL SOFTBOX
+            ============================= */
+
+            fillAreaLight = new THREE.RectAreaLight(
+                0xdce9ff,
+                4,
+                3,
+                5
+            );
+
+            scene.add(fillAreaLight);
+
+
+            /* =============================
+               RIM LIGHT
+            ============================= */
+
+            rimAreaLight = new THREE.RectAreaLight(
+                0xffffff,
+                5,
+                3,
+                4
+            );
+
+            scene.add(rimAreaLight);
+
+
+            /* =============================
+               DIRECTIONAL SHADOW LIGHT
+            ============================= */
+
+            shadowLight = new THREE.DirectionalLight(
+                0xfff1de,
+                1.5
+            );
+
+            shadowLight.castShadow = true;
+
+            shadowLight.shadow.mapSize.set(1024, 1024);
+
+            shadowLight.shadow.bias = -0.00015;
+
+            shadowLight.shadow.normalBias = 0.02;
+
+            shadowLight.shadow.radius = 4;
+
+            scene.add(shadowLight);
+
+            scene.add(shadowLight.target);
+
+
+            /* =============================
+               STUDIO FLOOR
+            ============================= */
+
+            const floorGeometry = new THREE.PlaneGeometry(
+                1,
+                1
+            );
+
+            stageFloorMaterial = new THREE.MeshStandardMaterial({
+
+                color: 0xd5d5d0,
+
+                roughness: 0.92,
+
+                metalness: 0.02
+
+            });
+
+
+            stageFloor = new THREE.Mesh(
+                floorGeometry,
+                stageFloorMaterial
+            );
+
+            stageFloor.rotation.x = -Math.PI / 2;
+
+            stageFloor.receiveShadow = true;
+
+            stageFloor.visible = false;
+
+            scene.add(stageFloor);
+
+
+            /* =============================
+               MODEL LOADER
+            ============================= */
+
+            gltfLoader = new GLTFLoader();
+
+
+            /* =============================
+               ORBIT CONTROLS
+            ============================= */
 
             controls = new OrbitControls(
                 camera,
@@ -467,48 +730,14 @@ async function initializeThree() {
 
             controls.enableZoom = true;
 
-            controls.autoRotate = autoRotateEnabled;
+            controls.autoRotate = false;
 
             controls.autoRotateSpeed = 2;
 
 
-            // Lighting.
-
-            const hemisphereLight = new THREE.HemisphereLight(
-                0xffffff,
-                0x777777,
-                2
-            );
-
-            scene.add(hemisphereLight);
-
-
-            const keyLight = new THREE.DirectionalLight(
-                0xffffff,
-                3
-            );
-
-            keyLight.position.set(5, 8, 5);
-
-            scene.add(keyLight);
-
-
-            const fillLight = new THREE.DirectionalLight(
-                0xffe1c4,
-                1.2
-            );
-
-            fillLight.position.set(-5, 2, -4);
-
-            scene.add(fillLight);
-
-
-            // Model loader.
-
-            gltfLoader = new GLTFLoader();
-
-
-            // Resize handling.
+            /* =============================
+               RESIZE HANDLING
+            ============================= */
 
             resizeObserver = new ResizeObserver(() => {
 
@@ -525,6 +754,12 @@ async function initializeThree() {
 
 
             resizeRenderer();
+
+
+            // Apply the currently selected studio preset.
+
+            applyStudioPreset(activeStudioPreset);
+
 
         })();
 
@@ -575,6 +810,210 @@ function resizeRenderer() {
     );
 
 }
+
+
+/* =========================================
+   STUDIO LIGHT POSITIONS
+========================================= */
+
+function updateStudioLightPositions(scale) {
+
+    if (!keyAreaLight) {
+        return;
+    }
+
+
+    const size = Math.max(scale, 0.1);
+
+
+    // Main softbox: upper front-right.
+
+    keyAreaLight.position.set(
+        size * 2.5,
+        size * 3.2,
+        size * 3
+    );
+
+    keyAreaLight.width = size * 3.5;
+
+    keyAreaLight.height = size * 4.5;
+
+    keyAreaLight.lookAt(0, 0, 0);
+
+
+    // Fill softbox: left side.
+
+    fillAreaLight.position.set(
+        -size * 3,
+        size * 1.5,
+        size * 2
+    );
+
+    fillAreaLight.width = size * 3;
+
+    fillAreaLight.height = size * 4;
+
+    fillAreaLight.lookAt(0, 0, 0);
+
+
+    // Rim softbox: behind the model.
+
+    rimAreaLight.position.set(
+        -size * 1.5,
+        size * 3,
+        -size * 3
+    );
+
+    rimAreaLight.width = size * 3;
+
+    rimAreaLight.height = size * 4;
+
+    rimAreaLight.lookAt(0, 0, 0);
+
+
+    // Directional shadow light.
+
+    shadowLight.position.set(
+        size * 2.5,
+        size * 4,
+        size * 3
+    );
+
+    shadowLight.target.position.set(0, 0, 0);
+
+    const shadowCamera = shadowLight.shadow.camera;
+
+    shadowCamera.left = -size * 2.5;
+
+    shadowCamera.right = size * 2.5;
+
+    shadowCamera.top = size * 2.5;
+
+    shadowCamera.bottom = -size * 2.5;
+
+    shadowCamera.near = 0.1;
+
+    shadowCamera.far = size * 12;
+
+    shadowCamera.updateProjectionMatrix();
+
+    shadowLight.shadow.needsUpdate = true;
+
+}
+
+
+/* =========================================
+   APPLY STUDIO PRESET
+========================================= */
+
+function applyStudioPreset(presetName) {
+
+    const preset = STUDIO_PRESETS[presetName];
+
+    if (!preset) {
+        return;
+    }
+
+
+    activeStudioPreset = presetName;
+
+
+    // Update CSS background.
+
+    viewerVisual.dataset.studio = presetName;
+
+
+    // Update active preset buttons.
+
+    studioPresetButtons.forEach((button) => {
+
+        const active =
+            button.dataset.studioPreset === presetName;
+
+        button.classList.toggle(
+            "is-active",
+            active
+        );
+
+        button.setAttribute(
+            "aria-pressed",
+            String(active)
+        );
+
+    });
+
+
+    // Renderer and lights may not exist yet.
+
+    if (!renderer) {
+        return;
+    }
+
+
+    // Update exposure.
+
+    renderer.toneMappingExposure = preset.exposure;
+
+
+    // Hemisphere lighting.
+
+    hemisphereLight.color.setHex(preset.sky);
+
+    hemisphereLight.groundColor.setHex(preset.ground);
+
+    hemisphereLight.intensity = preset.hemisphere;
+
+
+    // Main softbox.
+
+    keyAreaLight.color.setHex(preset.keyColor);
+
+    keyAreaLight.intensity = preset.keyIntensity;
+
+
+    // Fill softbox.
+
+    fillAreaLight.color.setHex(preset.fillColor);
+
+    fillAreaLight.intensity = preset.fillIntensity;
+
+
+    // Rim softbox.
+
+    rimAreaLight.color.setHex(preset.rimColor);
+
+    rimAreaLight.intensity = preset.rimIntensity;
+
+
+    // Shadow light.
+
+    shadowLight.color.setHex(preset.shadowColor);
+
+    shadowLight.intensity = preset.shadowIntensity;
+
+
+    // Studio floor.
+
+    stageFloorMaterial.color.setHex(preset.floor);
+
+}
+
+
+/* =========================================
+   STUDIO BUTTON EVENTS
+========================================= */
+
+studioPresetButtons.forEach((button) => {
+
+    button.addEventListener("click", () => {
+
+        applyStudioPreset(
+            button.dataset.studioPreset
+        );
+
+    });
+
+});
 
 
 /* =========================================
@@ -637,7 +1076,7 @@ function stopRenderLoop() {
 
 
 /* =========================================
-   MATERIAL RESOURCE DISPOSAL
+   DISPOSE MATERIAL RESOURCES
 ========================================= */
 
 function disposeMaterialResources(
@@ -663,8 +1102,6 @@ function disposeMaterialResources(
 
         disposedMaterials.add(material);
 
-
-        // Dispose textures used by the material.
 
         Object.values(material).forEach((value) => {
 
@@ -730,8 +1167,6 @@ function disposeCurrentModel() {
         }
 
 
-        // Dispose the original materials.
-
         const originalMaterial = originalMaterials.get(object);
 
         disposeMaterialResources(
@@ -743,15 +1178,9 @@ function disposeCurrentModel() {
     });
 
 
-    // Dispose generated clay / wireframe materials.
-
     previewMaterials.forEach((material) => {
 
-        disposeMaterialResources(
-            material,
-            disposedMaterials,
-            disposedTextures
-        );
+        material.dispose();
 
     });
 
@@ -767,7 +1196,6 @@ function disposeCurrentModel() {
 
 /* =========================================
    DISPOSE UNUSED MODEL
-   Handles outdated asynchronous loads.
 ========================================= */
 
 function disposeUnusedModel(root) {
@@ -843,9 +1271,7 @@ function collectModelStatistics(root) {
 
 
         if (position) {
-
             vertices += position.count;
-
         }
 
 
@@ -877,15 +1303,10 @@ function collectModelStatistics(root) {
 
 
     return {
-
         meshes,
-
         vertices,
-
         triangles,
-
         materials: materials.size
-
     };
 
 }
@@ -929,7 +1350,7 @@ function resetStatistics() {
 
 
 /* =========================================
-   CAMERA FRAMING
+   CAMERA FRAMING AND STUDIO FLOOR
 ========================================= */
 
 function frameModel(root) {
@@ -957,7 +1378,7 @@ function frameModel(root) {
     );
 
 
-    // Center the model around the world origin.
+    // Center model.
 
     root.position.sub(center);
 
@@ -972,7 +1393,26 @@ function frameModel(root) {
     );
 
 
-    // Calculate camera distance.
+    // Reposition studio lights for this model.
+
+    updateStudioLightPositions(largestDimension);
+
+
+    // Configure the studio floor beneath the model.
+
+    stageFloor.position.y =
+        -(size.y / 2) - largestDimension * 0.025;
+
+    stageFloor.scale.set(
+        largestDimension * 15,
+        largestDimension * 15,
+        1
+    );
+
+    stageFloor.visible = true;
+
+
+    // Configure camera distance.
 
     const verticalFov = THREE.MathUtils.degToRad(
         camera.fov
@@ -1001,8 +1441,6 @@ function frameModel(root) {
 
     camera.updateProjectionMatrix();
 
-
-    // Center orbit controls on the model.
 
     controls.target.set(0, 0, 0);
 
@@ -1037,20 +1475,20 @@ function applyDisplayMode(mode) {
     currentDisplayMode = mode;
 
 
-    // Update buttons even when the model is loading.
+    // Update buttons.
 
     modeButtons.forEach((button) => {
 
-        const isActive = button.dataset.viewMode === mode;
+        const active = button.dataset.viewMode === mode;
 
         button.classList.toggle(
             "is-active",
-            isActive
+            active
         );
 
         button.setAttribute(
             "aria-pressed",
-            String(isActive)
+            String(active)
         );
 
     });
@@ -1074,7 +1512,7 @@ function applyDisplayMode(mode) {
         const originalMaterial = originalMaterials.get(object);
 
 
-        // Restore the original GLB materials.
+        // Original materials.
 
         if (mode === "solid") {
 
@@ -1085,7 +1523,7 @@ function applyDisplayMode(mode) {
         }
 
 
-        // Generate a wireframe material.
+        // Wireframe.
 
         if (mode === "wireframe") {
 
@@ -1108,7 +1546,7 @@ function applyDisplayMode(mode) {
         }
 
 
-        // Generate a neutral clay material.
+        // Clay.
 
         if (mode === "clay") {
 
@@ -1152,7 +1590,7 @@ async function loadModel(model) {
     try {
 
 
-        // Initialize Three.js if this is the first model.
+        // Initialize Three.js if needed.
 
         await initializeThree();
 
@@ -1174,14 +1612,14 @@ async function loadModel(model) {
         startRenderLoop();
 
 
-        // Load the GLB model.
+        // Load GLB.
 
         const gltf = await gltfLoader.loadAsync(
             model.file
         );
 
 
-        // The user may have selected another model while loading.
+        // User may have opened another model.
 
         if (
             requestId !== currentLoadId ||
@@ -1194,8 +1632,6 @@ async function loadModel(model) {
 
         }
 
-
-        // Remove the previous model before adding the new one.
 
         disposeCurrentModel();
 
@@ -1216,7 +1652,7 @@ async function loadModel(model) {
         }
 
 
-        // Keep original material references.
+        // Preserve original materials and configure shadows.
 
         originalMaterials.clear();
 
@@ -1229,26 +1665,31 @@ async function loadModel(model) {
                     object.material
                 );
 
+                object.castShadow = true;
+
+                object.receiveShadow = true;
+
             }
 
         });
 
 
-        // Add model to the scene and frame it.
+        // Add model.
 
         currentModelRoot = root;
 
         scene.add(currentModelRoot);
 
+
         frameModel(currentModelRoot);
 
 
-        // Apply selected display mode.
+        // Set display mode.
 
         applyDisplayMode(currentDisplayMode);
 
 
-        // Display statistics.
+        // Update statistics.
 
         updateStatistics(stats);
 
@@ -1340,9 +1781,7 @@ async function openModelViewer(model, triggerElement) {
     document.body.classList.add("modal-open");
 
 
-    // IMPORTANT:
-    // Set this BEFORE awaiting Three.js initialization.
-    // loadModel() checks viewerIsOpen after initialization.
+    // Important: set this before loading Three.js.
 
     viewerIsOpen = true;
 
@@ -1350,7 +1789,7 @@ async function openModelViewer(model, triggerElement) {
     updateViewerInformation(model);
 
 
-    // Restore the default display mode.
+    // Start with the solid view.
 
     currentDisplayMode = "solid";
 
@@ -1358,7 +1797,10 @@ async function openModelViewer(model, triggerElement) {
 
         const active = button.dataset.viewMode === "solid";
 
-        button.classList.toggle("is-active", active);
+        button.classList.toggle(
+            "is-active",
+            active
+        );
 
         button.setAttribute(
             "aria-pressed",
@@ -1368,7 +1810,7 @@ async function openModelViewer(model, triggerElement) {
     });
 
 
-    // Reset auto-rotation for each newly opened model.
+    // Reset automatic rotation.
 
     autoRotateEnabled = false;
 
@@ -1378,10 +1820,13 @@ async function openModelViewer(model, triggerElement) {
     );
 
 
+    // Keep the selected studio preset.
+
+    applyStudioPreset(activeStudioPreset);
+
+
     closeButton.focus();
 
-
-    // Begin model loading.
 
     await loadModel(model);
 
@@ -1399,12 +1844,8 @@ function closeModelViewer() {
     }
 
 
-    // Invalidate any model currently being loaded.
-
     currentLoadId++;
 
-
-    // Stop rendering.
 
     stopRenderLoop();
 
@@ -1415,8 +1856,6 @@ function closeModelViewer() {
     document.body.classList.remove("modal-open");
 
 
-    // Release GPU resources.
-
     disposeCurrentModel();
 
     resetStatistics();
@@ -1426,10 +1865,15 @@ function closeModelViewer() {
     viewerError.hidden = true;
 
 
+    if (stageFloor) {
+
+        stageFloor.visible = false;
+
+    }
+
+
     activeModel = null;
 
-
-    // Return focus to the card.
 
     if (
         previouslyFocusedElement &&
@@ -1494,11 +1938,14 @@ nextButton.addEventListener("click", () => {
 });
 
 
-closeButton.addEventListener("click", closeModelViewer);
+closeButton.addEventListener(
+    "click",
+    closeModelViewer
+);
 
 
 /* =========================================
-   DISPLAY MODE BUTTONS
+   DISPLAY MODE BUTTON EVENTS
 ========================================= */
 
 modeButtons.forEach((button) => {
@@ -1576,8 +2023,6 @@ document.addEventListener("keydown", (event) => {
     }
 
 
-    // Escape closes the viewer.
-
     if (event.key === "Escape") {
 
         event.preventDefault();
@@ -1588,8 +2033,6 @@ document.addEventListener("keydown", (event) => {
 
     }
 
-
-    // Left arrow moves to the previous model.
 
     if (event.key === "ArrowLeft") {
 
@@ -1602,8 +2045,6 @@ document.addEventListener("keydown", (event) => {
     }
 
 
-    // Right arrow moves to the next model.
-
     if (event.key === "ArrowRight") {
 
         event.preventDefault();
@@ -1615,7 +2056,7 @@ document.addEventListener("keydown", (event) => {
     }
 
 
-    // Keep keyboard focus inside the modal.
+    // Focus trap.
 
     if (event.key === "Tab") {
 
@@ -1678,22 +2119,42 @@ window.addEventListener("pagehide", () => {
 
     disposeCurrentModel();
 
+
     if (resizeObserver) {
 
         resizeObserver.disconnect();
 
     }
 
+
     window.removeEventListener(
         "resize",
         resizeRenderer
     );
+
 
     if (controls) {
 
         controls.dispose();
 
     }
+
+
+    if (environmentRenderTarget) {
+
+        environmentRenderTarget.dispose();
+
+    }
+
+
+    if (stageFloor) {
+
+        stageFloor.geometry.dispose();
+
+        stageFloorMaterial.dispose();
+
+    }
+
 
     if (renderer) {
 
@@ -1709,3 +2170,7 @@ window.addEventListener("pagehide", () => {
 ========================================= */
 
 renderGallery(modelCatalog);
+
+// Establish the default studio appearance.
+
+applyStudioPreset("softbox");

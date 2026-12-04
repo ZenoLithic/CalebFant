@@ -292,7 +292,48 @@
 
 
                 <!-- THREE.JS VIEWPORT -->
-                <div class="viewer-visual">
+                <div class="viewer-visual" data-studio="softbox">
+
+
+                    <!-- STUDIO ENVIRONMENT PRESETS -->
+                    <div class="viewer-studio-controls">
+
+                        <span class="studio-control-label">STUDIO ENVIRONMENT</span>
+
+                        <div class="studio-preset-group">
+
+                            <button type="button"
+                                    class="studio-preset-button is-active"
+                                    data-studio-preset="softbox"
+                                    aria-pressed="true">
+                                SOFTBOX
+                            </button>
+
+                            <button type="button"
+                                    class="studio-preset-button"
+                                    data-studio-preset="white"
+                                    aria-pressed="false">
+                                WHITE
+                            </button>
+
+                            <button type="button"
+                                    class="studio-preset-button"
+                                    data-studio-preset="dramatic"
+                                    aria-pressed="false">
+                                DRAMATIC
+                            </button>
+
+                            <button type="button"
+                                    class="studio-preset-button"
+                                    data-studio-preset="warm"
+                                    aria-pressed="false">
+                                WARM
+                            </button>
+
+                        </div>
+
+                    </div>
+
 
                     <div id="three-container"
                          aria-label="Interactive 3D model viewport"></div>
