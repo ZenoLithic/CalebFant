@@ -1323,12 +1323,12 @@ function updateViewerInformation(model) {
    OPEN MODEL VIEWER
 ========================================= */
 
+
 async function openModelViewer(model, triggerElement) {
 
     previouslyFocusedElement = triggerElement;
 
     activeModel = model;
-
 
     viewer.hidden = false;
 
@@ -1336,10 +1336,13 @@ async function openModelViewer(model, triggerElement) {
 
     document.body.classList.add("modal-open");
 
+    // Mark the viewer as open BEFORE loading Three.js.
+    viewerIsOpen = true;
+
     updateViewerInformation(model);
 
 
-    // Restore the default display mode for a new model.
+    // Restore the default display mode.
 
     currentDisplayMode = "solid";
 
@@ -1359,10 +1362,10 @@ async function openModelViewer(model, triggerElement) {
 
     closeButton.focus();
 
-
     await loadModel(model);
 
 }
+
 
 
 /* =========================================
