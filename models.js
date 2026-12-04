@@ -2,8 +2,10 @@
 /* =========================================
    3D ARTWORK PAGE
    Caleb Fant Portfolio
+
    Gallery + Three.js Model Inspector
-   Studio Lighting Edition
+   Professional Studio Lighting
+   Wireframe Overlay + Topology Inspection
 ========================================= */
 
 "use strict";
@@ -39,7 +41,6 @@ const STUDIO_PRESETS = {
 
     softbox: {
         label: "Softbox",
-
         floor: 0xd5d5d0,
         exposure: 1.05,
 
@@ -57,12 +58,14 @@ const STUDIO_PRESETS = {
         rimIntensity: 5,
 
         shadowColor: 0xfff1de,
-        shadowIntensity: 1.5
+        shadowIntensity: 1.5,
+
+        edgeColor: 0x26343b,
+        vertexColor: 0xf16b45
     },
 
     white: {
         label: "White Studio",
-
         floor: 0xe6e6e3,
         exposure: 1.12,
 
@@ -80,12 +83,14 @@ const STUDIO_PRESETS = {
         rimIntensity: 5,
 
         shadowColor: 0xffffff,
-        shadowIntensity: 1.2
+        shadowIntensity: 1.2,
+
+        edgeColor: 0x30383b,
+        vertexColor: 0xe35b37
     },
 
     dramatic: {
         label: "Dramatic",
-
         floor: 0x252b35,
         exposure: 1.1,
 
@@ -103,12 +108,14 @@ const STUDIO_PRESETS = {
         rimIntensity: 6,
 
         shadowColor: 0xffd9ba,
-        shadowIntensity: 1.8
+        shadowIntensity: 1.8,
+
+        edgeColor: 0xe5eaf4,
+        vertexColor: 0xff986f
     },
 
     warm: {
         label: "Warm Studio",
-
         floor: 0xd6c4ac,
         exposure: 1.05,
 
@@ -126,7 +133,10 @@ const STUDIO_PRESETS = {
         rimIntensity: 4.5,
 
         shadowColor: 0xffd6aa,
-        shadowIntensity: 1.5
+        shadowIntensity: 1.5,
+
+        edgeColor: 0x594330,
+        vertexColor: 0xb94f2f
     }
 
 };
@@ -137,18 +147,24 @@ const STUDIO_PRESETS = {
 ========================================= */
 
 const modelGrid = document.getElementById("model-grid");
+
 const searchInput = document.getElementById("model-search");
+
 const modelCount = document.getElementById("model-count");
+
 const noResults = document.getElementById("no-results");
 
 
 /* VIEWER */
 
 const viewer = document.getElementById("model-viewer");
+
 const viewerVisual = document.querySelector(".viewer-visual");
+
 const viewerContainer = document.getElementById("three-container");
 
 const viewerLoading = document.getElementById("viewer-loading");
+
 const viewerError = document.getElementById("viewer-error");
 
 const viewerErrorMessage = document.getElementById(
@@ -156,7 +172,9 @@ const viewerErrorMessage = document.getElementById(
 );
 
 const viewerTitle = document.getElementById("viewer-title");
+
 const viewerCategory = document.getElementById("viewer-category");
+
 const viewerSoftware = document.getElementById("viewer-software");
 
 const viewerDescription = document.getElementById(
@@ -170,7 +188,7 @@ const viewerModelNumber = document.getElementById(
 const viewerCounter = document.getElementById("viewer-counter");
 
 
-/* STATISTICS */
+/* GEOMETRY STATISTICS */
 
 const meshCountElement = document.getElementById(
     "viewer-mesh-count"
@@ -184,19 +202,36 @@ const triangleCountElement = document.getElementById(
     "viewer-triangle-count"
 );
 
+const edgeCountElement = document.getElementById(
+    "viewer-edge-count"
+);
+
 const materialCountElement = document.getElementById(
     "viewer-material-count"
 );
 
 
-/* BUTTONS */
+/* NAVIGATION BUTTONS */
 
 const previousButton = document.getElementById("viewer-previous");
+
 const nextButton = document.getElementById("viewer-next");
+
 const closeButton = document.getElementById("viewer-close");
+
+
+/* VIEWER CONTROLS */
 
 const autoRotateButton = document.getElementById(
     "viewer-auto-rotate"
+);
+
+const edgeOverlayButton = document.getElementById(
+    "viewer-edge-overlay"
+);
+
+const vertexOverlayButton = document.getElementById(
+    "viewer-vertex-overlay"
 );
 
 const modeButtons = Array.from(
@@ -206,6 +241,49 @@ const modeButtons = Array.from(
 const studioPresetButtons = Array.from(
     document.querySelectorAll("[data-studio-preset]")
 );
+
+
+/* =========================================
+   VALIDATE REQUIRED PAGE ELEMENTS
+========================================= */
+
+const requiredElements = [
+
+    modelGrid,
+    searchInput,
+    viewer,
+    viewerVisual,
+    viewerContainer,
+    viewerLoading,
+    viewerError,
+    viewerErrorMessage,
+    viewerTitle,
+    viewerCategory,
+    viewerSoftware,
+    viewerDescription,
+    viewerModelNumber,
+    viewerCounter,
+    meshCountElement,
+    vertexCountElement,
+    triangleCountElement,
+    edgeCountElement,
+    materialCountElement,
+    previousButton,
+    nextButton,
+    closeButton,
+    autoRotateButton,
+    edgeOverlayButton,
+    vertexOverlayButton
+
+];
+
+if (requiredElements.some((element) => !element)) {
+
+    throw new Error(
+        "The 3D model viewer HTML is missing one or more required elements."
+    );
+
+}
 
 
 /* =========================================
@@ -226,41 +304,81 @@ let previouslyFocusedElement = null;
 let THREE = null;
 
 let scene = null;
+
 let camera = null;
+
 let renderer = null;
+
 let controls = null;
+
 let gltfLoader = null;
+
+
+/* Current model */
 
 let currentModelRoot = null;
 
 let originalMaterials = new Map();
+
 let previewMaterials = [];
+
+let topologyOverlays = [];
+
+
+/* Material depth-offset preservation */
+
+let materialDepthStates = new Map();
+
+
+/* Display modes */
 
 let currentDisplayMode = "solid";
 
+let edgesEnabled = false;
+
+let verticesEnabled = false;
+
+
+/* Studio */
+
 let activeStudioPreset = "softbox";
 
-let autoRotateEnabled = false;
-let viewerIsOpen = false;
-
-let animationFrameId = null;
-let currentLoadId = 0;
-
-let initializationPromise = null;
-let resizeObserver = null;
-
 let environmentRenderTarget = null;
+
+
+/* Lighting */
 
 let hemisphereLight = null;
 
 let keyAreaLight = null;
+
 let fillAreaLight = null;
+
 let rimAreaLight = null;
 
 let shadowLight = null;
 
+
+/* Floor */
+
 let stageFloor = null;
+
 let stageFloorMaterial = null;
+
+
+/* Runtime */
+
+let autoRotateEnabled = false;
+
+let viewerIsOpen = false;
+
+let animationFrameId = null;
+
+let currentLoadId = 0;
+
+let initializationPromise = null;
+
+let resizeObserver = null;
 
 
 /* =========================================
@@ -272,6 +390,7 @@ function createModelCard(model) {
     const card = document.createElement("button");
 
     card.type = "button";
+
     card.className = "model-card";
 
     card.setAttribute(
@@ -280,17 +399,21 @@ function createModelCard(model) {
     );
 
 
+    /* Visual container */
+
     const visual = document.createElement("div");
 
     visual.className = "model-card-visual";
 
 
-    // Thumbnail.
+    /* Thumbnail */
 
     const image = document.createElement("img");
 
     image.src = model.thumbnail;
+
     image.alt = model.title;
+
     image.loading = "lazy";
 
     image.addEventListener("error", () => {
@@ -300,7 +423,7 @@ function createModelCard(model) {
     }, { once: true });
 
 
-    // Missing image placeholder.
+    /* Missing image placeholder */
 
     const placeholder = document.createElement("div");
 
@@ -320,7 +443,7 @@ function createModelCard(model) {
     );
 
 
-    // Model number.
+    /* Model number */
 
     const numberLabel = document.createElement("span");
 
@@ -329,7 +452,7 @@ function createModelCard(model) {
     numberLabel.textContent = `MODEL / ${model.id}`;
 
 
-    // Open label.
+    /* Open label */
 
     const openLabel = document.createElement("span");
 
@@ -346,7 +469,7 @@ function createModelCard(model) {
     );
 
 
-    // Card information.
+    /* Card information */
 
     const info = document.createElement("div");
 
@@ -427,7 +550,6 @@ function filterModels() {
 
         ].join(" ").toLowerCase();
 
-
         return searchableText.includes(query);
 
     });
@@ -443,6 +565,7 @@ searchInput.addEventListener("input", filterModels);
 
 /* =========================================
    THREE.JS INITIALIZATION
+   Runs when the first model is opened.
 ========================================= */
 
 async function initializeThree() {
@@ -457,7 +580,7 @@ async function initializeThree() {
         initializationPromise = (async () => {
 
 
-            // Load Three.js modules.
+            /* Load Three.js modules */
 
             const [
 
@@ -493,26 +616,29 @@ async function initializeThree() {
             THREE = threeModule;
 
             const { OrbitControls } = controlsModule;
+
             const { GLTFLoader } = loaderModule;
+
             const { RoomEnvironment } = roomEnvironmentModule;
+
             const { RectAreaLightUniformsLib } = rectAreaModule;
 
 
-            /* =============================
+            /* =================================
                SCENE
-            ============================= */
+            ================================= */
 
             scene = new THREE.Scene();
 
-            // Transparent scene background.
-            // CSS provides the selected studio backdrop.
+            // Keep the scene transparent.
+            // CSS supplies the selected studio background.
 
             scene.background = null;
 
 
-            /* =============================
+            /* =================================
                CAMERA
-            ============================= */
+            ================================= */
 
             camera = new THREE.PerspectiveCamera(
                 38,
@@ -524,9 +650,9 @@ async function initializeThree() {
             camera.position.set(4, 3, 5);
 
 
-            /* =============================
+            /* =================================
                RENDERER
-            ============================= */
+            ================================= */
 
             renderer = new THREE.WebGLRenderer({
 
@@ -551,6 +677,9 @@ async function initializeThree() {
 
             renderer.setClearColor(0x000000, 0);
 
+
+            // Enable shadows.
+
             renderer.shadowMap.enabled = true;
 
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -561,16 +690,15 @@ async function initializeThree() {
             );
 
 
-            /* =============================
-               IMAGE-BASED ENVIRONMENT LIGHTING
-            ============================= */
+            /* =================================
+               ENVIRONMENT REFLECTIONS
+            ================================= */
 
             const pmremGenerator = new THREE.PMREMGenerator(
                 renderer
             );
 
             const roomEnvironment = new RoomEnvironment();
-
 
             environmentRenderTarget = pmremGenerator.fromScene(
                 roomEnvironment,
@@ -580,22 +708,24 @@ async function initializeThree() {
 
             scene.environment = environmentRenderTarget.texture;
 
+            scene.environmentIntensity = 1;
+
 
             roomEnvironment.dispose();
 
             pmremGenerator.dispose();
 
 
-            /* =============================
-               RECTANGULAR AREA LIGHT LIBRARY
-            ============================= */
+            /* =================================
+               AREA LIGHT UNIFORMS
+            ================================= */
 
             RectAreaLightUniformsLib.init();
 
 
-            /* =============================
-               HEMISPHERE FILL
-            ============================= */
+            /* =================================
+               HEMISPHERE LIGHT
+            ================================= */
 
             hemisphereLight = new THREE.HemisphereLight(
                 0xf2f5ff,
@@ -606,9 +736,9 @@ async function initializeThree() {
             scene.add(hemisphereLight);
 
 
-            /* =============================
+            /* =================================
                MAIN SOFTBOX
-            ============================= */
+            ================================= */
 
             keyAreaLight = new THREE.RectAreaLight(
                 0xfff0dc,
@@ -620,9 +750,9 @@ async function initializeThree() {
             scene.add(keyAreaLight);
 
 
-            /* =============================
+            /* =================================
                FILL SOFTBOX
-            ============================= */
+            ================================= */
 
             fillAreaLight = new THREE.RectAreaLight(
                 0xdce9ff,
@@ -634,9 +764,9 @@ async function initializeThree() {
             scene.add(fillAreaLight);
 
 
-            /* =============================
+            /* =================================
                RIM LIGHT
-            ============================= */
+            ================================= */
 
             rimAreaLight = new THREE.RectAreaLight(
                 0xffffff,
@@ -648,9 +778,9 @@ async function initializeThree() {
             scene.add(rimAreaLight);
 
 
-            /* =============================
+            /* =================================
                DIRECTIONAL SHADOW LIGHT
-            ============================= */
+            ================================= */
 
             shadowLight = new THREE.DirectionalLight(
                 0xfff1de,
@@ -672,9 +802,9 @@ async function initializeThree() {
             scene.add(shadowLight.target);
 
 
-            /* =============================
+            /* =================================
                STUDIO FLOOR
-            ============================= */
+            ================================= */
 
             const floorGeometry = new THREE.PlaneGeometry(
                 1,
@@ -706,16 +836,16 @@ async function initializeThree() {
             scene.add(stageFloor);
 
 
-            /* =============================
+            /* =================================
                MODEL LOADER
-            ============================= */
+            ================================= */
 
             gltfLoader = new GLTFLoader();
 
 
-            /* =============================
+            /* =================================
                ORBIT CONTROLS
-            ============================= */
+            ================================= */
 
             controls = new OrbitControls(
                 camera,
@@ -735,9 +865,9 @@ async function initializeThree() {
             controls.autoRotateSpeed = 2;
 
 
-            /* =============================
+            /* =================================
                RESIZE HANDLING
-            ============================= */
+            ================================= */
 
             resizeObserver = new ResizeObserver(() => {
 
@@ -755,11 +885,7 @@ async function initializeThree() {
 
             resizeRenderer();
 
-
-            // Apply the currently selected studio preset.
-
             applyStudioPreset(activeStudioPreset);
-
 
         })();
 
@@ -822,11 +948,10 @@ function updateStudioLightPositions(scale) {
         return;
     }
 
-
     const size = Math.max(scale, 0.1);
 
 
-    // Main softbox: upper front-right.
+    /* MAIN SOFTBOX */
 
     keyAreaLight.position.set(
         size * 2.5,
@@ -841,7 +966,7 @@ function updateStudioLightPositions(scale) {
     keyAreaLight.lookAt(0, 0, 0);
 
 
-    // Fill softbox: left side.
+    /* FILL SOFTBOX */
 
     fillAreaLight.position.set(
         -size * 3,
@@ -856,7 +981,7 @@ function updateStudioLightPositions(scale) {
     fillAreaLight.lookAt(0, 0, 0);
 
 
-    // Rim softbox: behind the model.
+    /* RIM LIGHT */
 
     rimAreaLight.position.set(
         -size * 1.5,
@@ -871,7 +996,7 @@ function updateStudioLightPositions(scale) {
     rimAreaLight.lookAt(0, 0, 0);
 
 
-    // Directional shadow light.
+    /* DIRECTIONAL SHADOW LIGHT */
 
     shadowLight.position.set(
         size * 2.5,
@@ -880,6 +1005,7 @@ function updateStudioLightPositions(scale) {
     );
 
     shadowLight.target.position.set(0, 0, 0);
+
 
     const shadowCamera = shadowLight.shadow.camera;
 
@@ -903,6 +1029,27 @@ function updateStudioLightPositions(scale) {
 
 
 /* =========================================
+   UPDATE TOPOLOGY COLORS
+========================================= */
+
+function updateTopologyAppearance(preset) {
+
+    topologyOverlays.forEach((overlay) => {
+
+        overlay.edgeMaterial.color.setHex(
+            preset.edgeColor
+        );
+
+        overlay.vertexMaterial.color.setHex(
+            preset.vertexColor
+        );
+
+    });
+
+}
+
+
+/* =========================================
    APPLY STUDIO PRESET
 ========================================= */
 
@@ -918,12 +1065,12 @@ function applyStudioPreset(presetName) {
     activeStudioPreset = presetName;
 
 
-    // Update CSS background.
+    // CSS background.
 
     viewerVisual.dataset.studio = presetName;
 
 
-    // Update active preset buttons.
+    // Active studio buttons.
 
     studioPresetButtons.forEach((button) => {
 
@@ -943,14 +1090,10 @@ function applyStudioPreset(presetName) {
     });
 
 
-    // Renderer and lights may not exist yet.
-
     if (!renderer) {
         return;
     }
 
-
-    // Update exposure.
 
     renderer.toneMappingExposure = preset.exposure;
 
@@ -964,21 +1107,21 @@ function applyStudioPreset(presetName) {
     hemisphereLight.intensity = preset.hemisphere;
 
 
-    // Main softbox.
+    // Key light.
 
     keyAreaLight.color.setHex(preset.keyColor);
 
     keyAreaLight.intensity = preset.keyIntensity;
 
 
-    // Fill softbox.
+    // Fill light.
 
     fillAreaLight.color.setHex(preset.fillColor);
 
     fillAreaLight.intensity = preset.fillIntensity;
 
 
-    // Rim softbox.
+    // Rim light.
 
     rimAreaLight.color.setHex(preset.rimColor);
 
@@ -992,9 +1135,14 @@ function applyStudioPreset(presetName) {
     shadowLight.intensity = preset.shadowIntensity;
 
 
-    // Studio floor.
+    // Floor.
 
     stageFloorMaterial.color.setHex(preset.floor);
+
+
+    // Topology colors.
+
+    updateTopologyAppearance(preset);
 
 }
 
@@ -1076,7 +1224,7 @@ function stopRenderLoop() {
 
 
 /* =========================================
-   DISPOSE MATERIAL RESOURCES
+   MATERIAL RESOURCE DISPOSAL
 ========================================= */
 
 function disposeMaterialResources(
@@ -1103,6 +1251,8 @@ function disposeMaterialResources(
         disposedMaterials.add(material);
 
 
+        // Dispose textures used by the material.
+
         Object.values(material).forEach((value) => {
 
             if (
@@ -1128,6 +1278,376 @@ function disposeMaterialResources(
 
 
 /* =========================================
+   MATERIAL DEPTH OFFSET
+   Prevents wireframe overlay z-fighting.
+========================================= */
+
+function restoreMaterialDepthBias() {
+
+    materialDepthStates.forEach((state, material) => {
+
+        material.polygonOffset = state.polygonOffset;
+
+        material.polygonOffsetFactor =
+            state.polygonOffsetFactor;
+
+        material.polygonOffsetUnits =
+            state.polygonOffsetUnits;
+
+    });
+
+    materialDepthStates.clear();
+
+}
+
+
+function applyMaterialDepthBias() {
+
+    if (!currentModelRoot || !edgesEnabled) {
+        return;
+    }
+
+
+    currentModelRoot.traverse((object) => {
+
+        if (!object.isMesh) {
+            return;
+        }
+
+
+        const materials = Array.isArray(object.material)
+            ? object.material
+            : [object.material];
+
+
+        materials.forEach((material) => {
+
+            if (!material) {
+                return;
+            }
+
+
+            // Preserve the material's original settings.
+
+            if (!materialDepthStates.has(material)) {
+
+                materialDepthStates.set(material, {
+
+                    polygonOffset: material.polygonOffset,
+
+                    polygonOffsetFactor:
+                        material.polygonOffsetFactor,
+
+                    polygonOffsetUnits:
+                        material.polygonOffsetUnits
+
+                });
+
+            }
+
+
+            // Push the shaded surface slightly away from the camera.
+
+            material.polygonOffset = true;
+
+            material.polygonOffsetFactor = 1;
+
+            material.polygonOffsetUnits = 1;
+
+        });
+
+    });
+
+}
+
+
+/* =========================================
+   TOPOLOGY OVERLAY CREATION
+========================================= */
+
+function createTopologyOverlays(root, modelScale) {
+
+    // Dispose any previous overlay objects.
+
+    clearTopologyOverlays();
+
+
+    let totalEdges = 0;
+
+
+    // The chosen studio supplies the topology colors.
+
+    const preset = STUDIO_PRESETS[activeStudioPreset];
+
+
+    root.traverse((object) => {
+
+        if (!object.isMesh || !object.geometry) {
+            return;
+        }
+
+
+        /* =================================
+           EDGE GEOMETRY
+        ================================= */
+
+        const edgeGeometry = new THREE.WireframeGeometry(
+            object.geometry
+        );
+
+
+        const edgeMaterial = new THREE.LineBasicMaterial({
+
+            color: preset.edgeColor,
+
+            transparent: true,
+
+            opacity: 0.92,
+
+            depthTest: true,
+
+            depthWrite: false,
+
+            toneMapped: false
+
+        });
+
+
+        const edgeLines = new THREE.LineSegments(
+            edgeGeometry,
+            edgeMaterial
+        );
+
+
+        edgeLines.name = "TopologyEdgeOverlay";
+
+        edgeLines.visible = edgesEnabled;
+
+        edgeLines.renderOrder = 10;
+
+        edgeLines.frustumCulled = false;
+
+
+        // Attach as a child so it follows the mesh transform.
+
+        object.add(edgeLines);
+
+
+        const edgePosition = edgeGeometry.getAttribute("position");
+
+        if (edgePosition) {
+
+            totalEdges += Math.floor(
+                edgePosition.count / 2
+            );
+
+        }
+
+
+        /* =================================
+           VERTEX POINTS
+        ================================= */
+
+        const vertexMaterial = new THREE.PointsMaterial({
+
+            color: preset.vertexColor,
+
+            size: Math.max(modelScale * 0.009, 0.003),
+
+            sizeAttenuation: true,
+
+            transparent: true,
+
+            opacity: 1,
+
+            depthTest: true,
+
+            depthWrite: false,
+
+            toneMapped: false
+
+        });
+
+
+        // Reuse the original geometry.
+        // The Points object gets its own material only.
+
+        const vertexPoints = new THREE.Points(
+            object.geometry,
+            vertexMaterial
+        );
+
+
+        vertexPoints.name = "TopologyVertexOverlay";
+
+        vertexPoints.visible = verticesEnabled;
+
+        vertexPoints.renderOrder = 11;
+
+        vertexPoints.frustumCulled = false;
+
+
+        object.add(vertexPoints);
+
+
+        topologyOverlays.push({
+
+            mesh: object,
+
+            edgeLines,
+
+            edgeGeometry,
+
+            edgeMaterial,
+
+            vertexPoints,
+
+            vertexMaterial
+
+        });
+
+    });
+
+
+    return totalEdges;
+
+}
+
+
+/* =========================================
+   UPDATE TOPOLOGY VISIBILITY
+========================================= */
+
+function updateTopologyVisibility() {
+
+    topologyOverlays.forEach((overlay) => {
+
+        overlay.edgeLines.visible = edgesEnabled;
+
+        overlay.vertexPoints.visible = verticesEnabled;
+
+    });
+
+
+    edgeOverlayButton.setAttribute(
+        "aria-pressed",
+        String(edgesEnabled)
+    );
+
+    vertexOverlayButton.setAttribute(
+        "aria-pressed",
+        String(verticesEnabled)
+    );
+
+
+    // Only edge overlays need depth bias.
+
+    if (edgesEnabled) {
+
+        restoreMaterialDepthBias();
+
+        applyMaterialDepthBias();
+
+    } else {
+
+        restoreMaterialDepthBias();
+
+    }
+
+}
+
+
+/* =========================================
+   TOGGLE EDGE OVERLAY
+========================================= */
+
+function toggleEdgeOverlay() {
+
+    edgesEnabled = !edgesEnabled;
+
+    updateTopologyVisibility();
+
+}
+
+
+/* =========================================
+   TOGGLE VERTICES
+========================================= */
+
+function toggleVertexOverlay() {
+
+    verticesEnabled = !verticesEnabled;
+
+    updateTopologyVisibility();
+
+}
+
+
+edgeOverlayButton.addEventListener(
+    "click",
+    toggleEdgeOverlay
+);
+
+
+vertexOverlayButton.addEventListener(
+    "click",
+    toggleVertexOverlay
+);
+
+
+/* =========================================
+   CLEAR TOPOLOGY OVERLAYS
+========================================= */
+
+function clearTopologyOverlays() {
+
+    topologyOverlays.forEach((overlay) => {
+
+        // Remove children from their mesh.
+
+        overlay.mesh.remove(overlay.edgeLines);
+
+        overlay.mesh.remove(overlay.vertexPoints);
+
+
+        // Edge geometry is separate.
+
+        overlay.edgeGeometry.dispose();
+
+        overlay.edgeMaterial.dispose();
+
+
+        // Vertex points share the original mesh geometry.
+        // Do not dispose that shared geometry here.
+
+        overlay.vertexMaterial.dispose();
+
+    });
+
+
+    topologyOverlays = [];
+
+}
+
+
+/* =========================================
+   PREVIEW MATERIAL CLEANUP
+========================================= */
+
+function clearPreviewMaterials() {
+
+    previewMaterials.forEach((material) => {
+
+        material.dispose();
+
+    });
+
+    previewMaterials = [];
+
+}
+
+
+/* =========================================
    DISPOSE CURRENT MODEL
 ========================================= */
 
@@ -1137,6 +1657,18 @@ function disposeCurrentModel() {
         return;
     }
 
+
+    // Restore the original material depth settings.
+
+    restoreMaterialDepthBias();
+
+
+    // Remove generated topology helpers first.
+
+    clearTopologyOverlays();
+
+
+    // Restore resources.
 
     scene.remove(currentModelRoot);
 
@@ -1178,14 +1710,7 @@ function disposeCurrentModel() {
     });
 
 
-    previewMaterials.forEach((material) => {
-
-        material.dispose();
-
-    });
-
-
-    previewMaterials = [];
+    clearPreviewMaterials();
 
     originalMaterials.clear();
 
@@ -1204,6 +1729,7 @@ function disposeUnusedModel(root) {
         return;
     }
 
+
     const disposedGeometries = new Set();
 
     const disposedMaterials = new Set();
@@ -1213,10 +1739,7 @@ function disposeUnusedModel(root) {
 
     root.traverse((object) => {
 
-        if (
-            object.geometry &&
-            !disposedGeometries.has(object.geometry)
-        ) {
+        if (object.geometry && !disposedGeometries.has(object.geometry)) {
 
             disposedGeometries.add(object.geometry);
 
@@ -1243,7 +1766,7 @@ function disposeUnusedModel(root) {
    GEOMETRY STATISTICS
 ========================================= */
 
-function collectModelStatistics(root) {
+function collectModelStatistics(root, edgeCount) {
 
     let meshes = 0;
 
@@ -1271,17 +1794,33 @@ function collectModelStatistics(root) {
 
 
         if (position) {
+
             vertices += position.count;
+
         }
+
+
+        // Respect drawRange when provided.
+
+        const totalElements = index
+            ? index.count
+            : (position ? position.count : 0);
+
+        const drawCount = geometry.drawRange.count === Infinity
+            ? totalElements
+            : Math.min(
+                geometry.drawRange.count,
+                totalElements
+            );
 
 
         if (index) {
 
-            triangles += Math.floor(index.count / 3);
+            triangles += Math.floor(drawCount / 3);
 
         } else if (position) {
 
-            triangles += Math.floor(position.count / 3);
+            triangles += Math.floor(drawCount / 3);
 
         }
 
@@ -1303,10 +1842,17 @@ function collectModelStatistics(root) {
 
 
     return {
+
         meshes,
+
         vertices,
+
         triangles,
+
+        edges: edgeCount,
+
         materials: materials.size
+
     };
 
 }
@@ -1330,6 +1876,9 @@ function updateStatistics(stats) {
     triangleCountElement.textContent =
         formatter.format(stats.triangles);
 
+    edgeCountElement.textContent =
+        formatter.format(stats.edges);
+
     materialCountElement.textContent =
         formatter.format(stats.materials);
 
@@ -1343,6 +1892,8 @@ function resetStatistics() {
     vertexCountElement.textContent = "—";
 
     triangleCountElement.textContent = "—";
+
+    edgeCountElement.textContent = "—";
 
     materialCountElement.textContent = "—";
 
@@ -1398,7 +1949,7 @@ function frameModel(root) {
     updateStudioLightPositions(largestDimension);
 
 
-    // Configure the studio floor beneath the model.
+    // Position floor beneath the model.
 
     stageFloor.position.y =
         -(size.y / 2) - largestDimension * 0.025;
@@ -1412,7 +1963,7 @@ function frameModel(root) {
     stageFloor.visible = true;
 
 
-    // Configure camera distance.
+    // Camera distance.
 
     const verticalFov = THREE.MathUtils.degToRad(
         camera.fov
@@ -1450,25 +2001,15 @@ function frameModel(root) {
 
     controls.update();
 
+
+    return largestDimension;
+
 }
 
 
 /* =========================================
    DISPLAY MODES
 ========================================= */
-
-function clearPreviewMaterials() {
-
-    previewMaterials.forEach((material) => {
-
-        material.dispose();
-
-    });
-
-    previewMaterials = [];
-
-}
-
 
 function applyDisplayMode(mode) {
 
@@ -1499,6 +2040,24 @@ function applyDisplayMode(mode) {
     }
 
 
+    // Remove material offset before replacing materials.
+
+    restoreMaterialDepthBias();
+
+
+    // Restore original materials before clearing previews.
+
+    currentModelRoot.traverse((object) => {
+
+        if (object.isMesh) {
+
+            object.material = originalMaterials.get(object);
+
+        }
+
+    });
+
+
     clearPreviewMaterials();
 
 
@@ -1512,7 +2071,7 @@ function applyDisplayMode(mode) {
         const originalMaterial = originalMaterials.get(object);
 
 
-        // Original materials.
+        /* SOLID */
 
         if (mode === "solid") {
 
@@ -1523,7 +2082,7 @@ function applyDisplayMode(mode) {
         }
 
 
-        // Wireframe.
+        /* FULL WIREFRAME */
 
         if (mode === "wireframe") {
 
@@ -1546,7 +2105,7 @@ function applyDisplayMode(mode) {
         }
 
 
-        // Clay.
+        /* CLAY */
 
         if (mode === "clay") {
 
@@ -1567,6 +2126,15 @@ function applyDisplayMode(mode) {
         }
 
     });
+
+
+    // Reapply depth offset if edges are still enabled.
+
+    if (edgesEnabled) {
+
+        applyMaterialDepthBias();
+
+    }
 
 }
 
@@ -1633,15 +2201,20 @@ async function loadModel(model) {
         }
 
 
+        // Remove previous model.
+
         disposeCurrentModel();
 
 
         const root = gltf.scene;
 
 
-        const stats = collectModelStatistics(root);
+        const initialStats = collectModelStatistics(
+            root,
+            0
+        );
 
-        if (stats.meshes === 0) {
+        if (initialStats.meshes === 0) {
 
             disposeUnusedModel(root);
 
@@ -1652,7 +2225,7 @@ async function loadModel(model) {
         }
 
 
-        // Preserve original materials and configure shadows.
+        // Preserve original materials and enable shadows.
 
         originalMaterials.clear();
 
@@ -1674,22 +2247,42 @@ async function loadModel(model) {
         });
 
 
-        // Add model.
+        // Add model to the scene.
 
         currentModelRoot = root;
 
         scene.add(currentModelRoot);
 
 
-        frameModel(currentModelRoot);
+        // Frame the model and position lighting.
+
+        const modelScale = frameModel(currentModelRoot);
 
 
-        // Set display mode.
+        // Generate wireframe edges and vertex markers.
+
+        const edgeCount = createTopologyOverlays(
+            currentModelRoot,
+            modelScale
+        );
+
+
+        // Apply current shading mode.
 
         applyDisplayMode(currentDisplayMode);
 
 
-        // Update statistics.
+        // Apply current topology visibility.
+
+        updateTopologyVisibility();
+
+
+        // Final geometry statistics.
+
+        const stats = collectModelStatistics(
+            currentModelRoot,
+            edgeCount
+        );
 
         updateStatistics(stats);
 
@@ -1764,6 +2357,30 @@ function updateViewerInformation(model) {
 
 
 /* =========================================
+   RESET TOPOLOGY BUTTONS
+========================================= */
+
+function resetTopologyControls() {
+
+    edgesEnabled = false;
+
+    verticesEnabled = false;
+
+
+    edgeOverlayButton.setAttribute(
+        "aria-pressed",
+        "false"
+    );
+
+    vertexOverlayButton.setAttribute(
+        "aria-pressed",
+        "false"
+    );
+
+}
+
+
+/* =========================================
    OPEN MODEL VIEWER
 ========================================= */
 
@@ -1789,7 +2406,7 @@ async function openModelViewer(model, triggerElement) {
     updateViewerInformation(model);
 
 
-    // Start with the solid view.
+    // Start with solid shading.
 
     currentDisplayMode = "solid";
 
@@ -1810,6 +2427,11 @@ async function openModelViewer(model, triggerElement) {
     });
 
 
+    // Reset topology display for a newly opened model.
+
+    resetTopologyControls();
+
+
     // Reset automatic rotation.
 
     autoRotateEnabled = false;
@@ -1820,7 +2442,7 @@ async function openModelViewer(model, triggerElement) {
     );
 
 
-    // Keep the selected studio preset.
+    // Preserve the selected studio preset.
 
     applyStudioPreset(activeStudioPreset);
 
@@ -1843,6 +2465,8 @@ function closeModelViewer() {
         return;
     }
 
+
+    // Invalidate any model being loaded.
 
     currentLoadId++;
 
@@ -1945,7 +2569,7 @@ closeButton.addEventListener(
 
 
 /* =========================================
-   DISPLAY MODE BUTTON EVENTS
+   SHADING MODE BUTTONS
 ========================================= */
 
 modeButtons.forEach((button) => {
@@ -2023,6 +2647,8 @@ document.addEventListener("keydown", (event) => {
     }
 
 
+    // Escape closes the viewer.
+
     if (event.key === "Escape") {
 
         event.preventDefault();
@@ -2033,6 +2659,8 @@ document.addEventListener("keydown", (event) => {
 
     }
 
+
+    // Left arrow moves to the previous model.
 
     if (event.key === "ArrowLeft") {
 
@@ -2045,6 +2673,8 @@ document.addEventListener("keydown", (event) => {
     }
 
 
+    // Right arrow moves to the next model.
+
     if (event.key === "ArrowRight") {
 
         event.preventDefault();
@@ -2056,7 +2686,7 @@ document.addEventListener("keydown", (event) => {
     }
 
 
-    // Focus trap.
+    // Keep keyboard focus inside the modal.
 
     if (event.key === "Tab") {
 
@@ -2171,6 +2801,6 @@ window.addEventListener("pagehide", () => {
 
 renderGallery(modelCatalog);
 
-// Establish the default studio appearance.
+// Set initial studio appearance.
 
 applyStudioPreset("softbox");

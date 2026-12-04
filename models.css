@@ -731,7 +731,7 @@ a {
 
 
 /* =========================================
-   MODEL VIEWER MODAL
+   MODEL VIEWER
 ========================================= */
 
 .model-viewer {
@@ -866,15 +866,36 @@ a {
 }
 
 
-/* THREE.JS VIEWPORT */
+/* =========================================
+   STUDIO BACKGROUNDS
+========================================= */
 
 .viewer-visual {
     position: relative;
     min-width: 0;
     min-height: 0;
     overflow: hidden;
-    background: radial-gradient(circle at center, #ffffff 0%, #e0e0da 78%);
+    transition: background 0.45s ease;
 }
+
+    .viewer-visual[data-studio="softbox"] {
+        background: radial-gradient( ellipse at 50% 30%, #ffffff 0%, #f0f0ec 38%, #d9dad5 76%, #c5c7c3 100% );
+    }
+
+    .viewer-visual[data-studio="white"] {
+        background: radial-gradient( ellipse at 50% 30%, #ffffff 0%, #ffffff 48%, #eeeeec 85%, #e1e2df 100% );
+    }
+
+    .viewer-visual[data-studio="dramatic"] {
+        background: radial-gradient( ellipse at 50% 35%, #414a59 0%, #252d39 48%, #151a22 100% );
+    }
+
+    .viewer-visual[data-studio="warm"] {
+        background: radial-gradient( ellipse at 50% 30%, #fff3df 0%, #e8d8c2 48%, #c8b49b 100% );
+    }
+
+
+/* THREE.JS RENDER CONTAINER */
 
 #three-container {
     position: absolute;
@@ -882,6 +903,7 @@ a {
     width: 100%;
     height: 100%;
     overflow: hidden;
+    background: transparent;
     touch-action: none;
 }
 
@@ -889,16 +911,79 @@ a {
         display: block;
         width: 100%;
         height: 100%;
+        background: transparent;
     }
 
 
-/* LOADING STATE */
+/* =========================================
+   STUDIO PRESET CONTROLS
+========================================= */
+
+.viewer-studio-controls {
+    position: absolute;
+    top: 16px;
+    left: 18px;
+    right: 18px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(23, 25, 27, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+}
+
+.studio-control-label {
+    color: #aeb3b1;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.studio-preset-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.studio-preset-button {
+    min-height: 31px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #adb2b0;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+    .studio-preset-button:hover {
+        color: #ffffff;
+        border-color: #555b5d;
+    }
+
+    .studio-preset-button.is-active {
+        background: var(--model-accent);
+        border-color: var(--model-accent);
+        color: white;
+    }
+
+
+/* =========================================
+   LOADING AND ERROR STATES
+========================================= */
 
 .viewer-loading,
 .viewer-error {
     position: absolute;
     inset: 0;
-    z-index: 3;
+    z-index: 5;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -939,49 +1024,73 @@ a {
 }
 
 
-/* VIEWER MODE CONTROLS */
+/* =========================================
+   VIEWER CONTROL BAR
+========================================= */
 
 .viewer-controls {
     position: absolute;
     left: 18px;
     right: 18px;
     bottom: 45px;
-    z-index: 2;
+    z-index: 4;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
-    padding: 9px;
-    background: rgba(23, 25, 27, 0.92);
+    padding: 10px;
+    background: rgba(23, 25, 27, 0.94);
     border: 1px solid rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(10px);
 }
 
-.viewer-mode-group {
+.viewer-control-group {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.viewer-control-label {
+    padding-left: 3px;
+    color: #828b8a;
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+
+/* SHADING BUTTONS */
+
+.viewer-mode-group,
+.viewer-topology-group {
+    display: flex;
     align-items: center;
-    gap: 4px;
+    flex-wrap: wrap;
+    gap: 3px;
 }
 
 .viewer-mode-button,
+.viewer-topology-button,
 .viewer-auto-button {
-    min-height: 33px;
-    padding: 0 11px;
+    min-height: 32px;
+    padding: 0 10px;
     border: 1px solid transparent;
     background: transparent;
-    color: #aeb3b1;
+    color: #adb2b0;
     font-size: 8px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
+    white-space: nowrap;
     cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
     .viewer-mode-button:hover,
+    .viewer-topology-button:hover,
     .viewer-auto-button:hover {
         color: #ffffff;
-        border-color: #505456;
+        border-color: #555b5d;
     }
 
     .viewer-mode-button.is-active {
@@ -989,9 +1098,31 @@ a {
         color: white;
     }
 
+
+/* TOPOLOGY BUTTONS */
+
+.viewer-topology-button {
+    border-color: #444a4d;
+}
+
+    .viewer-topology-button[aria-pressed="true"] {
+        color: #ffffff;
+        background: #465e67;
+        border-color: #7d9ca7;
+    }
+
+.control-symbol {
+    margin-right: 5px;
+    color: var(--model-accent);
+    font-size: 13px;
+}
+
+
+/* AUTOMATIC ROTATION */
+
 .viewer-auto-button {
+    align-self: flex-end;
     border-left: 1px solid #45494a;
-    white-space: nowrap;
 }
 
     .viewer-auto-button[aria-pressed="true"] {
@@ -1002,7 +1133,7 @@ a {
     position: absolute;
     bottom: 15px;
     left: 24px;
-    z-index: 1;
+    z-index: 2;
     padding: 6px 9px;
     background: rgba(23, 25, 27, 0.75);
     color: #f3f3ef;
@@ -1012,7 +1143,9 @@ a {
 }
 
 
-/* VIEWER DETAILS */
+/* =========================================
+   VIEWER DETAILS
+========================================= */
 
 .viewer-details {
     min-width: 0;
@@ -1091,7 +1224,9 @@ a {
     }
 
 
-/* GEOMETRY STATISTICS */
+/* =========================================
+   GEOMETRY STATISTICS
+========================================= */
 
 .viewer-stats-heading {
     margin-top: 27px;
@@ -1309,13 +1444,13 @@ input:focus-visible {
     }
 
     .viewer-visual {
-        min-height: 360px;
+        min-height: 380px;
         height: 48vh;
         flex-shrink: 0;
     }
 
     .viewer-details {
-        min-height: 450px;
+        min-height: 480px;
         padding: 28px;
         overflow: visible;
     }
@@ -1494,27 +1629,60 @@ input:focus-visible {
     }
 
     .viewer-visual {
-        min-height: 300px;
-        height: 42vh;
+        min-height: 330px;
+        height: 43vh;
+    }
+
+    .viewer-studio-controls {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+        padding: 8px;
+    }
+
+    .studio-preset-group {
+        width: 100%;
+    }
+
+    .studio-preset-button {
+        flex: 1;
+        min-width: 0;
+        padding: 0 6px;
+        font-size: 7px;
     }
 
     .viewer-controls {
         left: 8px;
         right: 8px;
         bottom: 38px;
-        gap: 4px;
-        padding: 6px;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 7px;
     }
 
-    .viewer-mode-group {
-        gap: 2px;
+    .viewer-control-group {
+        gap: 4px;
     }
 
     .viewer-mode-button,
+    .viewer-topology-button,
     .viewer-auto-button {
-        min-height: 30px;
-        padding: 0 7px;
+        min-height: 29px;
+        padding: 0 6px;
         font-size: 7px;
+        letter-spacing: 0.4px;
+    }
+
+    .viewer-auto-button {
+        align-self: center;
+        border-left: none;
+    }
+
+    .viewer-image-label {
+        display: none;
     }
 
     .viewer-details {
@@ -1543,143 +1711,5 @@ input:focus-visible {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
-    }
-}
-
-
-/* =========================================
-   STUDIO ENVIRONMENT PRESETS
-========================================= */
-
-.viewer-visual {
-    transition: background 0.45s ease;
-}
-
-    /* Softbox */
-
-    .viewer-visual[data-studio="softbox"] {
-        background: radial-gradient( ellipse at 50% 30%, #ffffff 0%, #f0f0ec 38%, #d9dad5 76%, #c5c7c3 100% );
-    }
-
-    /* White studio */
-
-    .viewer-visual[data-studio="white"] {
-        background: radial-gradient( ellipse at 50% 30%, #ffffff 0%, #ffffff 48%, #eeeeec 85%, #e1e2df 100% );
-    }
-
-    /* Dramatic studio */
-
-    .viewer-visual[data-studio="dramatic"] {
-        background: radial-gradient( ellipse at 50% 35%, #414a59 0%, #252d39 48%, #151a22 100% );
-    }
-
-    /* Warm studio */
-
-    .viewer-visual[data-studio="warm"] {
-        background: radial-gradient( ellipse at 50% 30%, #fff3df 0%, #e8d8c2 48%, #c8b49b 100% );
-    }
-
-
-/* =========================================
-   STUDIO PRESET CONTROLS
-========================================= */
-
-.viewer-studio-controls {
-    position: absolute;
-    top: 16px;
-    left: 18px;
-    right: 18px;
-    z-index: 4;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 10px 12px;
-    background: rgba(23, 25, 27, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(12px);
-}
-
-.studio-control-label {
-    color: #aeb3b1;
-    font-size: 8px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-}
-
-.studio-preset-group {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px;
-}
-
-.studio-preset-button {
-    min-height: 31px;
-    padding: 0 10px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: #adb2b0;
-    font-size: 8px;
-    font-weight: 700;
-    letter-spacing: 0.8px;
-    cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-    .studio-preset-button:hover {
-        color: #ffffff;
-        border-color: #555b5d;
-    }
-
-    .studio-preset-button.is-active {
-        background: var(--model-accent);
-        border-color: var(--model-accent);
-        color: white;
-    }
-
-
-/* Make sure the canvas remains transparent so
-   the CSS studio background is visible. */
-
-#three-container {
-    background: transparent;
-}
-
-    #three-container canvas {
-        background: transparent;
-    }
-
-
-/* =========================================
-   MOBILE STUDIO CONTROLS
-========================================= */
-
-@media (max-width: 760px) {
-
-    .viewer-studio-controls {
-        top: 9px;
-        left: 9px;
-        right: 9px;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 7px;
-        padding: 9px;
-    }
-
-    .studio-preset-group {
-        width: 100%;
-    }
-
-    .studio-preset-button {
-        flex: 1;
-        min-width: 0;
-        padding: 0 6px;
-        font-size: 7px;
-    }
-
-    .viewer-visual {
-        background-size: cover;
     }
 }
