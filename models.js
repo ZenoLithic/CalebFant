@@ -1695,7 +1695,6 @@ window.addEventListener("pagehide", () => {
 
     }
 
-
     if (renderer) {
 
         renderer.dispose();
