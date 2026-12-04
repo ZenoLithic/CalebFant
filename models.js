@@ -53,7 +53,7 @@ const modelCount = document.getElementById("model-count");
 const noResults = document.getElementById("no-results");
 
 
-/* Viewer */
+/* VIEWER */
 
 const viewer = document.getElementById("model-viewer");
 
@@ -637,7 +637,7 @@ function stopRenderLoop() {
 
 
 /* =========================================
-   MODEL MATERIAL MANAGEMENT
+   MATERIAL RESOURCE DISPOSAL
 ========================================= */
 
 function disposeMaterialResources(
@@ -767,8 +767,7 @@ function disposeCurrentModel() {
 
 /* =========================================
    DISPOSE UNUSED MODEL
-   Used when a model finishes loading after
-   the user has already selected another one.
+   Handles outdated asynchronous loads.
 ========================================= */
 
 function disposeUnusedModel(root) {
@@ -786,7 +785,10 @@ function disposeUnusedModel(root) {
 
     root.traverse((object) => {
 
-        if (object.geometry && !disposedGeometries.has(object.geometry)) {
+        if (
+            object.geometry &&
+            !disposedGeometries.has(object.geometry)
+        ) {
 
             disposedGeometries.add(object.geometry);
 
@@ -970,7 +972,7 @@ function frameModel(root) {
     );
 
 
-    // Calculate a camera distance that fits the model.
+    // Calculate camera distance.
 
     const verticalFov = THREE.MathUtils.degToRad(
         camera.fov
@@ -1032,14 +1034,34 @@ function clearPreviewMaterials() {
 
 function applyDisplayMode(mode) {
 
+    currentDisplayMode = mode;
+
+
+    // Update buttons even when the model is loading.
+
+    modeButtons.forEach((button) => {
+
+        const isActive = button.dataset.viewMode === mode;
+
+        button.classList.toggle(
+            "is-active",
+            isActive
+        );
+
+        button.setAttribute(
+            "aria-pressed",
+            String(isActive)
+        );
+
+    });
+
+
     if (!currentModelRoot) {
         return;
     }
 
 
     clearPreviewMaterials();
-
-    currentDisplayMode = mode;
 
 
     currentModelRoot.traverse((object) => {
@@ -1108,25 +1130,6 @@ function applyDisplayMode(mode) {
 
     });
 
-
-    // Update active button styling.
-
-    modeButtons.forEach((button) => {
-
-        const isActive = button.dataset.viewMode === mode;
-
-        button.classList.toggle(
-            "is-active",
-            isActive
-        );
-
-        button.setAttribute(
-            "aria-pressed",
-            String(isActive)
-        );
-
-    });
-
 }
 
 
@@ -1154,7 +1157,7 @@ async function loadModel(model) {
         await initializeThree();
 
 
-        // Ignore outdated requests.
+        // Ignore outdated requests or closed viewer.
 
         if (
             requestId !== currentLoadId ||
@@ -1213,7 +1216,7 @@ async function loadModel(model) {
         }
 
 
-        // Keep the original material references.
+        // Keep original material references.
 
         originalMaterials.clear();
 
@@ -1240,7 +1243,7 @@ async function loadModel(model) {
         frameModel(currentModelRoot);
 
 
-        // Apply the selected display mode.
+        // Apply selected display mode.
 
         applyDisplayMode(currentDisplayMode);
 
@@ -1323,12 +1326,12 @@ function updateViewerInformation(model) {
    OPEN MODEL VIEWER
 ========================================= */
 
-
 async function openModelViewer(model, triggerElement) {
 
     previouslyFocusedElement = triggerElement;
 
     activeModel = model;
+
 
     viewer.hidden = false;
 
@@ -1336,8 +1339,13 @@ async function openModelViewer(model, triggerElement) {
 
     document.body.classList.add("modal-open");
 
-    // Mark the viewer as open BEFORE loading Three.js.
+
+    // IMPORTANT:
+    // Set this BEFORE awaiting Three.js initialization.
+    // loadModel() checks viewerIsOpen after initialization.
+
     viewerIsOpen = true;
+
 
     updateViewerInformation(model);
 
@@ -1360,12 +1368,24 @@ async function openModelViewer(model, triggerElement) {
     });
 
 
+    // Reset auto-rotation for each newly opened model.
+
+    autoRotateEnabled = false;
+
+    autoRotateButton.setAttribute(
+        "aria-pressed",
+        "false"
+    );
+
+
     closeButton.focus();
+
+
+    // Begin model loading.
 
     await loadModel(model);
 
 }
-
 
 
 /* =========================================
@@ -1384,6 +1404,8 @@ function closeModelViewer() {
     currentLoadId++;
 
 
+    // Stop rendering.
+
     stopRenderLoop();
 
     viewer.hidden = true;
@@ -1393,7 +1415,7 @@ function closeModelViewer() {
     document.body.classList.remove("modal-open");
 
 
-    // Release the model's GPU resources.
+    // Release GPU resources.
 
     disposeCurrentModel();
 
@@ -1406,6 +1428,8 @@ function closeModelViewer() {
 
     activeModel = null;
 
+
+    // Return focus to the card.
 
     if (
         previouslyFocusedElement &&
