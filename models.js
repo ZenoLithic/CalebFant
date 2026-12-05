@@ -16,22 +16,214 @@
    MODEL CATALOG
 ========================================= */
 
-const modelCatalog = Array.from({ length: 18 }, (_, index) => {
 
-    const number = String(index + 1).padStart(2, "0");
+/* =========================================
+   MODEL CATALOG
+   Manually editable portfolio entries
+========================================= */
 
-    return {
-        id: number,
-        title: `Model ${number}`,
+const modelCatalog = [
+
+    {
+        id: "01",
+        title: "Angler Horror | Pressure Protocol",
+        category: "Horror",
+        software: "Blender",
+        description: "This model was made for the game "Pressure Protocol"",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-01.jpg",
+        file: "../assets/models/model-01.glb"
+    },
+
+    {
+        id: "02",
+        title: "Model 02",
         category: "Uncategorized",
         software: "Blender",
-        description: "Add a description of this model here.",
-        keywords: "",
-        thumbnail: `../assets/images/models/model-${number}.jpg`,
-        file: `../assets/models/model-${number}.glb`
-    };
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-02.jpg",
+        file: "../assets/models/model-02.glb"
+    },
 
-});
+    {
+        id: "03",
+        title: "Model 03",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-03.jpg",
+        file: "../assets/models/model-03.glb"
+    },
+
+    {
+        id: "04",
+        title: "Model 04",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-04.jpg",
+        file: "../assets/models/model-04.glb"
+    },
+
+    {
+        id: "05",
+        title: "Model 05",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-05.jpg",
+        file: "../assets/models/model-05.glb"
+    },
+
+    {
+        id: "06",
+        title: "Model 06",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-06.jpg",
+        file: "../assets/models/model-06.glb"
+    },
+
+    {
+        id: "07",
+        title: "Model 07",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-07.jpg",
+        file: "../assets/models/model-07.glb"
+    },
+
+    {
+        id: "08",
+        title: "Model 08",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-08.jpg",
+        file: "../assets/models/model-08.glb"
+    },
+
+    {
+        id: "09",
+        title: "Model 09",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-09.jpg",
+        file: "../assets/models/model-09.glb"
+    },
+
+    {
+        id: "10",
+        title: "Model 10",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-10.jpg",
+        file: "../assets/models/model-10.glb"
+    },
+
+    {
+        id: "11",
+        title: "Model 11",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-11.jpg",
+        file: "../assets/models/model-11.glb"
+    },
+
+    {
+        id: "12",
+        title: "Model 12",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-12.jpg",
+        file: "../assets/models/model-12.glb"
+    },
+
+    {
+        id: "13",
+        title: "Model 13",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-13.jpg",
+        file: "../assets/models/model-13.glb"
+    },
+
+    {
+        id: "14",
+        title: "Model 14",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-14.jpg",
+        file: "../assets/models/model-14.glb"
+    },
+
+    {
+        id: "15",
+        title: "Model 15",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-15.jpg",
+        file: "../assets/models/model-15.glb"
+    },
+
+    {
+        id: "16",
+        title: "Model 16",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-16.jpg",
+        file: "../assets/models/model-16.glb"
+    },
+
+    {
+        id: "17",
+        title: "Model 17",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-17.jpg",
+        file: "../assets/models/model-17.glb"
+    },
+
+    {
+        id: "18",
+        title: "Model 18",
+        category: "Uncategorized",
+        software: "Blender",
+        description: "Write your model description here.",
+        keywords: "add, search, keywords",
+        thumbnail: "../assets/images/models/model-18.jpg",
+        file: "../assets/models/model-18.glb"
+    }
+
+];
+
 
 
 /* =========================================
