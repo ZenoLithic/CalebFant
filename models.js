@@ -6,6 +6,7 @@
    Gallery + Three.js Model Inspector
    Professional Studio Lighting
    Wireframe Overlay + Topology Inspection
+   Texture Filtering + Shadow Improvements
 ========================================= */
 
 "use strict";
@@ -678,7 +679,7 @@ async function initializeThree() {
             renderer.setClearColor(0x000000, 0);
 
 
-            // Enable shadows.
+            // Enable shadows for the studio floor.
 
             renderer.shadowMap.enabled = true;
 
@@ -829,6 +830,8 @@ async function initializeThree() {
 
             stageFloor.rotation.x = -Math.PI / 2;
 
+            // The floor receives shadows cast by models.
+
             stageFloor.receiveShadow = true;
 
             stageFloor.visible = false;
@@ -934,6 +937,111 @@ function resizeRenderer() {
         height,
         false
     );
+
+}
+
+
+/* =========================================
+   MODEL RENDERING CONFIGURATION
+
+   1. Improve texture filtering.
+   2. Prevent model self-shadow artifacts.
+
+   Imported glTF texture color spaces are
+   deliberately left unchanged.
+========================================= */
+
+function configureModelRendering(root) {
+
+    if (!renderer || !root) {
+        return;
+    }
+
+
+    // Use the highest anisotropic filtering level
+    // supported by the current graphics hardware.
+
+    const maxAnisotropy = Math.max(
+        1,
+        renderer.capabilities.getMaxAnisotropy()
+    );
+
+
+    // A texture can be shared by multiple materials.
+    // Process each texture only once.
+
+    const processedTextures = new Set();
+
+
+    root.traverse((object) => {
+
+        if (!object.isMesh) {
+            return;
+        }
+
+
+        /* =================================
+           SHADOW CONFIGURATION
+        ================================= */
+
+        // Models can still cast shadows onto the floor.
+
+        object.castShadow = true;
+
+        // Prevent self-shadowing artifacts on model surfaces.
+
+        object.receiveShadow = false;
+
+
+        /* =================================
+           TEXTURE CONFIGURATION
+        ================================= */
+
+        const materials = Array.isArray(object.material)
+            ? object.material
+            : [object.material];
+
+
+        materials.forEach((material) => {
+
+            if (!material) {
+                return;
+            }
+
+
+            // Inspect the material's properties for textures.
+            // This includes base color, normal, roughness,
+            // metallic, ambient occlusion and other maps.
+
+            Object.values(material).forEach((value) => {
+
+                if (
+                    !value ||
+                    !value.isTexture ||
+                    processedTextures.has(value)
+                ) {
+
+                    return;
+
+                }
+
+
+                processedTextures.add(value);
+
+
+                // Improve texture detail at oblique viewing angles.
+
+                value.anisotropy = maxAnisotropy;
+
+                // Ensure the renderer uploads the updated setting.
+
+                value.needsUpdate = true;
+
+            });
+
+        });
+
+    });
 
 }
 
@@ -2225,7 +2333,7 @@ async function loadModel(model) {
         }
 
 
-        // Preserve original materials and enable shadows.
+        // Preserve original materials.
 
         originalMaterials.clear();
 
@@ -2238,13 +2346,14 @@ async function loadModel(model) {
                     object.material
                 );
 
-                object.castShadow = true;
-
-                object.receiveShadow = true;
-
             }
 
         });
+
+
+        // Configure texture filtering and shadow behavior.
+
+        configureModelRendering(root);
 
 
         // Add model to the scene.
