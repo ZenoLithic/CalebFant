@@ -14,11 +14,6 @@
 
 /* =========================================
    MODEL CATALOG
-========================================= */
-
-
-/* =========================================
-   MODEL CATALOG
    Manually editable portfolio entries
 ========================================= */
 
@@ -29,8 +24,8 @@ const modelCatalog = [
         title: "Angler Horror | Pressure Protocol",
         category: "Horror",
         software: "Blender",
-        description: "This model was made for the game "Pressure Protocol"",
-        keywords: "add, search, keywords",
+        description: 'This model was made for the game "Pressure Protocol".',
+        keywords: "angler horror, pressure protocol, creature, horror, game asset",
         thumbnail: "../assets/images/models/model-01.jpg",
         file: "../assets/models/model-01.glb"
     },
@@ -223,7 +218,6 @@ const modelCatalog = [
     }
 
 ];
-
 
 
 /* =========================================
