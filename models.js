@@ -2240,7 +2240,7 @@ async function loadModel(model) {
 
                 object.castShadow = true;
 
-                object.receiveShadow = false;
+                object.receiveShadow = true;
 
             }
 
