@@ -65,10 +65,10 @@ const modelCatalog = [
 
     {
         id: "05",
-        title: "Model 05",
-        category: "Uncategorized",
+        title: "Bison Character",
+        category: "Fantasy, Low Poly",
         software: "Blender",
-        description: "Write your model description here.",
+        description: "A bison character that is fully rigged and animated for a game I worked on (Creature Rumble).",
         keywords: "add, search, keywords",
         thumbnail: "../assets/images/models/model-05.jpg",
         file: "../assets/models/model-05.glb"
