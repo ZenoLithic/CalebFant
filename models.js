@@ -76,10 +76,10 @@ const modelCatalog = [
 
     {
         id: "06",
-        title: "Model 06",
-        category: "Uncategorized",
+        title: "Armored Carnosaur",
+        category: "Dinosaurs, Low Poly",
         software: "Blender",
-        description: "Write your model description here.",
+        description: "An armored carnosaur that I made for the game Creature Rumble.",
         keywords: "add, search, keywords",
         thumbnail: "../assets/images/models/model-06.jpg",
         file: "../assets/models/model-06.glb"
