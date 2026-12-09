@@ -32,10 +32,10 @@ const modelCatalog = [
 
     {
         id: "02",
-        title: "Model 02",
-        category: "Uncategorized",
-        software: "Blender",
-        description: "Write your model description here.",
+        title: "T Rex",
+        category: "Dinosaurs",
+        software: "Blender, Substance Painter",
+        description: "A t-rex model I made for my portfolio.",
         keywords: "add, search, keywords",
         thumbnail: "../assets/images/models/model-02.jpg",
         file: "../assets/models/model-02.glb"
@@ -43,10 +43,10 @@ const modelCatalog = [
 
     {
         id: "03",
-        title: "Model 03",
-        category: "Uncategorized",
+        title: "Low Poly Dragon",
+        category: "Fantasy, Low Poly",
         software: "Blender",
-        description: "Write your model description here.",
+        description: "A dragon I made for my portfolio.",
         keywords: "add, search, keywords",
         thumbnail: "../assets/images/models/model-03.jpg",
         file: "../assets/models/model-03.glb"
@@ -54,10 +54,10 @@ const modelCatalog = [
 
     {
         id: "04",
-        title: "Model 04",
-        category: "Uncategorized",
+        title: "Low Poly Horse",
+        category: "Low Poly",
         software: "Blender",
-        description: "Write your model description here.",
+        description: "A low poly horse I made for my portfolio.",
         keywords: "add, search, keywords",
         thumbnail: "../assets/images/models/model-04.jpg",
         file: "../assets/models/model-04.glb"
