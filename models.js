@@ -11,7 +11,6 @@
 
 "use strict";
 
-
 /* =========================================
    MODEL CATALOG
    Manually editable portfolio entries
@@ -35,8 +34,8 @@ const modelCatalog = [
         title: "T Rex",
         category: "Dinosaurs",
         software: "Blender, Substance Painter",
-        description: "A t-rex model I made for my portfolio.",
-        keywords: "add, search, keywords",
+        description: "A T. rex model I made for my portfolio.",
+        keywords: "dinosaur, t rex, tyrannosaurus, creature",
         thumbnail: "../assets/images/models/model-02.jpg",
         file: "../assets/models/model-02.glb"
     },
@@ -47,7 +46,7 @@ const modelCatalog = [
         category: "Fantasy, Low Poly",
         software: "Blender",
         description: "A dragon I made for my portfolio.",
-        keywords: "add, search, keywords",
+        keywords: "dragon, fantasy, low poly, creature",
         thumbnail: "../assets/images/models/model-03.jpg",
         file: "../assets/models/model-03.glb"
     },
@@ -58,7 +57,7 @@ const modelCatalog = [
         category: "Low Poly",
         software: "Blender",
         description: "A low poly horse I made for my portfolio.",
-        keywords: "add, search, keywords",
+        keywords: "horse, animal, low poly",
         thumbnail: "../assets/images/models/model-04.jpg",
         file: "../assets/models/model-04.glb"
     },
@@ -68,8 +67,8 @@ const modelCatalog = [
         title: "Bison Character",
         category: "Fantasy, Low Poly",
         software: "Blender",
-        description: "A bison character that is fully rigged and animated for a game I worked on (Creature Rumble).",
-        keywords: "add, search, keywords",
+        description: "A fully rigged and animated bison character created for Creature Rumble.",
+        keywords: "bison, character, rigging, animation, creature rumble",
         thumbnail: "../assets/images/models/model-05.jpg",
         file: "../assets/models/model-05.glb"
     },
@@ -80,7 +79,7 @@ const modelCatalog = [
         category: "Dinosaurs, Low Poly",
         software: "Blender",
         description: "An armored carnosaur that I made for the game Creature Rumble.",
-        keywords: "add, search, keywords",
+        keywords: "carnosaur, dinosaur, armored, creature rumble",
         thumbnail: "../assets/images/models/model-06.jpg",
         file: "../assets/models/model-06.glb"
     },
@@ -90,8 +89,8 @@ const modelCatalog = [
         title: "Scottish Fold Cat (Anime Style)",
         category: "Animals",
         software: "Blender",
-        description: "A scottish anime fold cat I made for a client.",
-        keywords: "add, search, keywords",
+        description: "A Scottish Fold cat in an anime-inspired style, created for a client.",
+        keywords: "cat, scottish fold, anime, animal, character",
         thumbnail: "../assets/images/models/model-07.jpg",
         file: "../assets/models/model-07.glb"
     },
@@ -102,11 +101,13 @@ const modelCatalog = [
         category: "Fantasy, Low Poly",
         software: "Blender",
         description: "A walrus character model I made for the game Creature Rumble.",
-        keywords: "add, search, keywords",
+        keywords: "walrus, character, animal, creature rumble",
         thumbnail: "../assets/images/models/model-08.jpg",
         file: "../assets/models/model-08.glb"
+    }
 
 ];
+
 
 
 /* =========================================
