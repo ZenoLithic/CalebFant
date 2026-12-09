@@ -87,10 +87,10 @@ const modelCatalog = [
 
     {
         id: "07",
-        title: "Model 07",
-        category: "Uncategorized",
+        title: "Scottish Fold Cat (Anime Style)",
+        category: "Animals",
         software: "Blender",
-        description: "Write your model description here.",
+        description: "A scottish anime fold cat I made for a client.",
         keywords: "add, search, keywords",
         thumbnail: "../assets/images/models/model-07.jpg",
         file: "../assets/models/model-07.glb"
