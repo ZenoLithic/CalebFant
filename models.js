@@ -98,10 +98,10 @@ const modelCatalog = [
 
     {
         id: "08",
-        title: "Model 08",
-        category: "Uncategorized",
+        title: "Walrus Character",
+        category: "Fantasy, Low Poly",
         software: "Blender",
-        description: "Write your model description here.",
+        description: "A walrus character model I made for the game Creature Rumble.",
         keywords: "add, search, keywords",
         thumbnail: "../assets/images/models/model-08.jpg",
         file: "../assets/models/model-08.glb"
